@@ -1,0 +1,65 @@
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "noImplicitOverride": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "experimentalDecorators": true,
+    "importHelpers": true,
+    "target": "ES2022",
+    "module": "preserve"
+  },
+  "angularCompilerOptions": {
+    "enableI18nLegacyMessageIdFormat": false,
+    "strictInjectionParameters": true,
+    "strictInputAccessModifiers": true
+  },
+  "files": [],
+  "references": [
+    {
+      "path": "./projects/host/tsconfig.app.json"
+    },
+    {
+      "path": "./projects/host/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/customers-mfe/tsconfig.app.json"
+    },
+    {
+      "path": "./projects/customers-mfe/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/contacts-mfe/tsconfig.app.json"
+    },
+    {
+      "path": "./projects/contacts-mfe/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/campaigns-mfe/tsconfig.app.json"
+    },
+    {
+      "path": "./projects/campaigns-mfe/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/emails-mfe/tsconfig.app.json"
+    },
+    {
+      "path": "./projects/emails-mfe/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/documents-mfe/tsconfig.app.json"
+    },
+    {
+      "path": "./projects/documents-mfe/tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/ai-mfe/tsconfig.app.json"
+    },
+    {
+      "path": "./projects/ai-mfe/tsconfig.spec.json"
+    }
+  ]
+}

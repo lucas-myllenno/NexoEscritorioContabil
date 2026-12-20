@@ -1,0 +1,599 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "cli": {
+    "packageManager": "npm",
+    "analytics": "8e588953-480d-4971-a20d-ad47fbba7dac"
+  },
+  "newProjectRoot": "projects",
+  "projects": {
+    "principal": {
+      "projectType": "application",
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      },
+      "root": "projects/principal",
+      "sourceRoot": "projects/principal/src",
+      "prefix": "nexo",
+      "architect": {
+        "build": {
+          "builder": "@angular-builders/custom-webpack:browser",
+          "options": {
+            "tsConfig": "projects/principal/tsconfig.aplicacao.json",
+            "inlineStyleLanguage": "scss",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "projects/principal/public",
+                "output": "."
+              }
+            ],
+            "styles": ["estilos-tailwind.css", "projects/principal/src/estilos.scss"],
+            "main": "projects/principal/src/principal.ts",
+            "outputPath": "dist/principal",
+            "index": "projects\\principal\\src\\index.html",
+            "customWebpackConfig": {
+              "path": "projects/principal/configuracao.webpack.js"
+            },
+            "commonChunk": false,
+            "extractLicenses": false
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kB",
+                  "maximumError": "1MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "10kB",
+                  "maximumError": "12kB"
+                }
+              ],
+              "outputHashing": "all",
+              "customWebpackConfig": {
+                "path": "projects/principal/configuracao.producao.webpack.js"
+              }
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular-builders/custom-webpack:dev-server",
+          "configurations": {
+            "production": {
+              "buildTarget": "principal:build:production"
+            },
+            "development": {
+              "buildTarget": "principal:build:development"
+            }
+          },
+          "defaultConfiguration": "development",
+          "options": {
+            "port": 4200,
+            "publicHost": "http://localhost:4200",
+            "headers": {
+              "Access-Control-Allow-Origin": "*"
+            }
+          }
+        },
+        "test": {
+          "builder": "@angular/build:unit-test"
+        }
+      }
+    },
+    "clientes-mfe": {
+      "projectType": "application",
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      },
+      "root": "projects/clientes-mfe",
+      "sourceRoot": "projects/clientes-mfe/src",
+      "prefix": "nexo",
+      "architect": {
+        "build": {
+          "builder": "@angular-builders/custom-webpack:browser",
+          "options": {
+            "tsConfig": "projects/clientes-mfe/tsconfig.aplicacao.json",
+            "inlineStyleLanguage": "scss",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "projects/clientes-mfe/public",
+                "output": "."
+              }
+            ],
+            "styles": ["estilos-tailwind.css", "projects/clientes-mfe/src/estilos.scss"],
+            "main": "projects/clientes-mfe/src/principal.ts",
+            "outputPath": "dist/clientes-mfe",
+            "index": "projects\\clientes-mfe\\src\\index.html",
+            "customWebpackConfig": {
+              "path": "projects/clientes-mfe/configuracao.webpack.js"
+            },
+            "commonChunk": false,
+            "extractLicenses": false
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kB",
+                  "maximumError": "1MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "all",
+              "customWebpackConfig": {
+                "path": "projects/clientes-mfe/configuracao.producao.webpack.js"
+              }
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular-builders/custom-webpack:dev-server",
+          "configurations": {
+            "production": {
+              "buildTarget": "clientes-mfe:build:production"
+            },
+            "development": {
+              "buildTarget": "clientes-mfe:build:development"
+            }
+          },
+          "defaultConfiguration": "development",
+          "options": {
+            "port": 4201,
+            "publicHost": "http://localhost:4201",
+            "headers": {
+              "Access-Control-Allow-Origin": "*"
+            }
+          }
+        },
+        "test": {
+          "builder": "@angular/build:unit-test"
+        }
+      }
+    },
+    "contatos-mfe": {
+      "projectType": "application",
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      },
+      "root": "projects/contatos-mfe",
+      "sourceRoot": "projects/contatos-mfe/src",
+      "prefix": "nexo",
+      "architect": {
+        "build": {
+          "builder": "@angular-builders/custom-webpack:browser",
+          "options": {
+            "tsConfig": "projects/contatos-mfe/tsconfig.aplicacao.json",
+            "inlineStyleLanguage": "scss",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "projects/contatos-mfe/public",
+                "output": "."
+              }
+            ],
+            "styles": ["estilos-tailwind.css", "projects/contatos-mfe/src/estilos.scss"],
+            "main": "projects/contatos-mfe/src/principal.ts",
+            "outputPath": "dist/contatos-mfe",
+            "index": "projects\\contatos-mfe\\src\\index.html",
+            "customWebpackConfig": {
+              "path": "projects/contatos-mfe/configuracao.webpack.js"
+            },
+            "commonChunk": false,
+            "extractLicenses": false
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kB",
+                  "maximumError": "1MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "all",
+              "customWebpackConfig": {
+                "path": "projects/contatos-mfe/configuracao.producao.webpack.js"
+              }
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular-builders/custom-webpack:dev-server",
+          "configurations": {
+            "production": {
+              "buildTarget": "contatos-mfe:build:production"
+            },
+            "development": {
+              "buildTarget": "contatos-mfe:build:development"
+            }
+          },
+          "defaultConfiguration": "development",
+          "options": {
+            "port": 4202,
+            "publicHost": "http://localhost:4202",
+            "headers": {
+              "Access-Control-Allow-Origin": "*"
+            }
+          }
+        },
+        "test": {
+          "builder": "@angular/build:unit-test"
+        }
+      }
+    },
+    "campanhas-mfe": {
+      "projectType": "application",
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      },
+      "root": "projects/campanhas-mfe",
+      "sourceRoot": "projects/campanhas-mfe/src",
+      "prefix": "nexo",
+      "architect": {
+        "build": {
+          "builder": "@angular-builders/custom-webpack:browser",
+          "options": {
+            "tsConfig": "projects/campanhas-mfe/tsconfig.aplicacao.json",
+            "inlineStyleLanguage": "scss",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "projects/campanhas-mfe/public",
+                "output": "."
+              }
+            ],
+            "styles": ["estilos-tailwind.css", "projects/campanhas-mfe/src/estilos.scss"],
+            "main": "projects/campanhas-mfe/src/principal.ts",
+            "outputPath": "dist/campanhas-mfe",
+            "index": "projects\\campanhas-mfe\\src\\index.html",
+            "customWebpackConfig": {
+              "path": "projects/campanhas-mfe/configuracao.webpack.js"
+            },
+            "commonChunk": false,
+            "extractLicenses": false
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kB",
+                  "maximumError": "1MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "all",
+              "customWebpackConfig": {
+                "path": "projects/campanhas-mfe/configuracao.producao.webpack.js"
+              }
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular-builders/custom-webpack:dev-server",
+          "configurations": {
+            "production": {
+              "buildTarget": "campanhas-mfe:build:production"
+            },
+            "development": {
+              "buildTarget": "campanhas-mfe:build:development"
+            }
+          },
+          "defaultConfiguration": "development",
+          "options": {
+            "port": 4203,
+            "publicHost": "http://localhost:4203",
+            "headers": {
+              "Access-Control-Allow-Origin": "*"
+            }
+          }
+        },
+        "test": {
+          "builder": "@angular/build:unit-test"
+        }
+      }
+    },
+    "emails-mfe": {
+      "projectType": "application",
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      },
+      "root": "projects/emails-mfe",
+      "sourceRoot": "projects/emails-mfe/src",
+      "prefix": "nexo",
+      "architect": {
+        "build": {
+          "builder": "@angular-builders/custom-webpack:browser",
+          "options": {
+            "tsConfig": "projects/emails-mfe/tsconfig.aplicacao.json",
+            "inlineStyleLanguage": "scss",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "projects/emails-mfe/public",
+                "output": "."
+              }
+            ],
+            "styles": ["estilos-tailwind.css", "projects/emails-mfe/src/estilos.scss"],
+            "main": "projects/emails-mfe/src/principal.ts",
+            "outputPath": "dist/emails-mfe",
+            "index": "projects\\emails-mfe\\src\\index.html",
+            "customWebpackConfig": {
+              "path": "projects/emails-mfe/configuracao.webpack.js"
+            },
+            "commonChunk": false,
+            "extractLicenses": false
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kB",
+                  "maximumError": "1MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "all",
+              "customWebpackConfig": {
+                "path": "projects/emails-mfe/configuracao.producao.webpack.js"
+              }
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular-builders/custom-webpack:dev-server",
+          "configurations": {
+            "production": {
+              "buildTarget": "emails-mfe:build:production"
+            },
+            "development": {
+              "buildTarget": "emails-mfe:build:development"
+            }
+          },
+          "defaultConfiguration": "development",
+          "options": {
+            "port": 4204,
+            "publicHost": "http://localhost:4204",
+            "headers": {
+              "Access-Control-Allow-Origin": "*"
+            }
+          }
+        },
+        "test": {
+          "builder": "@angular/build:unit-test"
+        }
+      }
+    },
+    "documentos-mfe": {
+      "projectType": "application",
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      },
+      "root": "projects/documentos-mfe",
+      "sourceRoot": "projects/documentos-mfe/src",
+      "prefix": "nexo",
+      "architect": {
+        "build": {
+          "builder": "@angular-builders/custom-webpack:browser",
+          "options": {
+            "tsConfig": "projects/documentos-mfe/tsconfig.aplicacao.json",
+            "inlineStyleLanguage": "scss",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "projects/documentos-mfe/public",
+                "output": "."
+              }
+            ],
+            "styles": ["estilos-tailwind.css", "projects/documentos-mfe/src/estilos.scss"],
+            "main": "projects/documentos-mfe/src/principal.ts",
+            "outputPath": "dist/documentos-mfe",
+            "index": "projects\\documentos-mfe\\src\\index.html",
+            "customWebpackConfig": {
+              "path": "projects/documentos-mfe/configuracao.webpack.js"
+            },
+            "commonChunk": false,
+            "extractLicenses": false
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kB",
+                  "maximumError": "1MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "all",
+              "customWebpackConfig": {
+                "path": "projects/documentos-mfe/configuracao.producao.webpack.js"
+              }
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular-builders/custom-webpack:dev-server",
+          "configurations": {
+            "production": {
+              "buildTarget": "documentos-mfe:build:production"
+            },
+            "development": {
+              "buildTarget": "documentos-mfe:build:development"
+            }
+          },
+          "defaultConfiguration": "development",
+          "options": {
+            "port": 4205,
+            "publicHost": "http://localhost:4205",
+            "headers": {
+              "Access-Control-Allow-Origin": "*"
+            }
+          }
+        },
+        "test": {
+          "builder": "@angular/build:unit-test"
+        }
+      }
+    },
+    "ia-mfe": {
+      "projectType": "application",
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      },
+      "root": "projects/ia-mfe",
+      "sourceRoot": "projects/ia-mfe/src",
+      "prefix": "nexo",
+      "architect": {
+        "build": {
+          "builder": "@angular-builders/custom-webpack:browser",
+          "options": {
+            "tsConfig": "projects/ia-mfe/tsconfig.aplicacao.json",
+            "inlineStyleLanguage": "scss",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "projects/ia-mfe/public",
+                "output": "."
+              }
+            ],
+            "styles": ["estilos-tailwind.css", "projects/ia-mfe/src/estilos.scss"],
+            "main": "projects/ia-mfe/src/principal.ts",
+            "outputPath": "dist/ia-mfe",
+            "index": "projects\\ia-mfe\\src\\index.html",
+            "customWebpackConfig": {
+              "path": "projects/ia-mfe/configuracao.webpack.js"
+            },
+            "commonChunk": false,
+            "extractLicenses": false
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kB",
+                  "maximumError": "1MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "all",
+              "customWebpackConfig": {
+                "path": "projects/ia-mfe/configuracao.producao.webpack.js"
+              }
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular-builders/custom-webpack:dev-server",
+          "configurations": {
+            "production": {
+              "buildTarget": "ia-mfe:build:production"
+            },
+            "development": {
+              "buildTarget": "ia-mfe:build:development"
+            }
+          },
+          "defaultConfiguration": "development",
+          "options": {
+            "port": 4206,
+            "publicHost": "http://localhost:4206",
+            "headers": {
+              "Access-Control-Allow-Origin": "*"
+            }
+          }
+        },
+        "test": {
+          "builder": "@angular/build:unit-test"
+        }
+      }
+    }
+  }
+}

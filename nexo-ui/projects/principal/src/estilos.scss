@@ -1,0 +1,43 @@
+@use '@angular/material' as mat;
+
+html {
+  @include mat.theme((
+    color: (primary: mat.$green-palette, theme-type: light),
+    typography: 'Segoe UI',
+    density: 0,
+  ));
+  --mat-sys-primary: #008b60;
+  --mat-sys-on-primary: #fff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+
+button:focus-visible, input:focus-visible {
+  outline: 2px solid #16825c;
+  outline-offset: 3px;
+}
+
+// Os rótulos dos botões Material ficam dentro de um elemento próprio.
+.navegacao-principal .mat-mdc-button .mdc-button__label,
+.resumo-ia .proximas .mat-mdc-button .mdc-button__label {
+  display: block;
+  width: 100%;
+}
+
+@media (min-height: 520px) {
+  .navegacao-principal .mat-drawer-inner-container {
+    overflow: hidden;
+  }
+}
+

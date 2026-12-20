@@ -84,7 +84,7 @@ Não é stack por stack. Cada tecnologia tem um motivo real no projeto.
 | --- | --- |
 | **Angular** | Framework principal do front. Todo o Nexo é Angular. |
 | **Angular Material** | Componentes base: sidenav, card, chip, table, dialog. Customizado com o tema verde do Nexo. |
-| **Module Federation / Microfrontends** | O front é quebrado em MFEs que fazem deploy separado. `host` (shell, login, menu, layout), `customers-mfe` (Clientes), `contacts-mfe` (Contatos), `campaigns-mfe` (Campanhas), `emails-mfe` (E-mails), `documents-mfe` (Documentos), `ai-mfe` (IA). |
+| **Module Federation / Microfrontends** | O front é dividido em projetos com publicação separada. `principal` (entrada, menu, layout), `clientes-mfe`, `contatos-mfe`, `campanhas-mfe`, `emails-mfe`, `documentos-mfe` e `ia-mfe`. |
 | **TypeScript** | Tipagem de Empresa, Contato, Campanha, Documento, Notificação. |
 | **RxJS** | Streams de WebSocket, busca com debounce, filtros reativos. |
 | **Tailwind CSS** | Utilitários de layout, junto com o tema do Material. |
@@ -98,12 +98,12 @@ Não é stack por stack. Cada tecnologia tem um motivo real no projeto.
 | **Java + Spring Boot** | Linguagem e framework de todos os microserviços. |
 | **Spring Security + JWT** | Valida o JWT do Cognito, verifica `tenantId` e `role`. Nenhum endpoint deixa ver empresa de outro escritório. |
 | **Spring Data JPA + PostgreSQL** | Persistência de empresas, contatos, campanhas, e-mails, documentos, lembretes. |
-| **Microserviços** | `customer-service`, `contact-service` (pode ficar dentro do customer no início), `email-service`, `campaign-service`, `document-service`, `notification-service`, `ai-service`, `auth-service` (delega para Cognito). |
+| **Microserviços** | `clientes-service` (empresas e contatos), `emails-service`, `campanhas-service`, `documentos-service`, `notificacoes-service`, `ia-service`, `auth-service` (delega para Cognito). |
 | **GraphQL (BFF)** | Não substitui o REST. É um BFF só para o Painel / Dashboard: em 1 query o front pede empresa + últimos e-mails + status da campanha + documentos pendentes. |
 | **REST** | CRUD de empresas, contatos, documentos, campanhas. Endpoints síncronos. |
 | **Endpoints Assíncronos** | `POST /campanhas/{id}/enviar` retorna `202 Accepted` com `jobId`. O processamento real acontece na fila. |
 | **WebSocket** | Progresso ao vivo da campanha: `145/200 enviados`, fila, entregues, falhas. Também notifica documento vencido e novo e-mail. Endpoint: `ws://nexo.app/campanhas/{id}/live`. |
-| **Google GenAI** | IA generativa no `ai-service`. Classifica e-mail, resume conversa, sugere resposta, gera campanha, prioriza pendências. |
+| **Google GenAI** | IA generativa no `ia-service`. Classifica e-mail, resume conversa, sugere resposta, gera campanha, prioriza pendências. |
 | **JUnit + Mockito** | Testes unitários do back: regra de categoria, regra de status, regra de envio. |
 | **Testcontainers** | Testes de integração com Postgres + Redis + RabbitMQ reais em container. |
 
@@ -573,7 +573,7 @@ Mesmo padrão: Modal para Documento (poucos campos), Drawer para Campanha (mais 
 
 *Tipos:* Documento vencido/vencendo, Campanha concluída/falhou, Novo contato aguardando, E-mail não lido/resposta, IA: clientes em atenção.
 
-*Como funciona:* Kafka publica evento → `notification-service` consome → empurra via WebSocket → sino ganha +1 sem refresh. Ao clicar, `PATCH /notificacoes/{id}/lida`.
+*Como funciona:* Kafka publica evento → `notificacoes-service` consome → empurra via WebSocket → sino ganha +1 sem refresh. Ao clicar, `PATCH /notificacoes/{id}/lida`.
 
 *Endpoints:*
 
@@ -613,21 +613,22 @@ WS    /notificacoes/live
 nexo/
 ├── README.md
 ├── screenshots/
-├── frontend/
-│   ├── host/                    # Shell Angular - login, menu, layout
-│   ├── customers-mfe/           # Clientes - Empresas
-│   ├── contacts-mfe/            # Contatos
-│   ├── campaigns-mfe/           # Campanhas
-│   ├── emails-mfe/              # E-mails
-│   ├── documents-mfe/           # Documentos
-│   └── ai-mfe/                  # Assistente IA
-├── backend/
-│   ├── customer-service/        # Empresas + Contatos
-│   ├── campaign-service/        # Campanhas + envio
-│   ├── email-service/           # E-mails
-│   ├── document-service/        # Documentos + lembretes
-│   ├── notification-service/    # Notificações + WebSocket
-│   ├── ai-service/              # Google GenAI - resumir, sugerir, priorizar
+├── nexo-ui/
+│   └── projects/
+│       ├── principal/           # Aplicação Angular principal
+│       ├── clientes-mfe/        # Clientes - Empresas
+│       ├── contatos-mfe/        # Contatos
+│       ├── campanhas-mfe/       # Campanhas
+│       ├── emails-mfe/           # E-mails
+│       ├── documentos-mfe/       # Documentos
+│       └── ia-mfe/               # Assistente IA
+├── nexo-api/
+│   ├── clientes-service/         # Empresas + Contatos
+│   ├── campanhas-service/       # Campanhas + envio
+│   ├── emails-service/           # E-mails
+│   ├── documentos-service/      # Documentos + lembretes
+│   ├── notificacoes-service/     # Notificações + WebSocket
+│   ├── ia-service/              # Google GenAI - resumir, sugerir, priorizar
 │   ├── graphql-bff/             # BFF GraphQL para Painel
 │   └── auth-service/            # Integração Cognito
 ├── infra/
@@ -635,7 +636,7 @@ nexo/
 │   ├── docker/                  # Dockerfiles
 │   └── github-actions/          # Pipelines
 └── docs/
-    ├── prompts/                 # Prompts do ai-service (system prompts)
+    ├── prompts/                 # Prompts do ia-service (system prompts)
     └── arquitetura.md
 ```
 
@@ -679,14 +680,14 @@ nexo/
 ## 9. Como Rodar Localmente
 
 ```bash
-# Frontend - host
-cd frontend/host
+# Frontend - principal
+cd nexo-ui
 npm install
-npm start
+npm run iniciar
 
-# Backend - customer-service (exemplo)
-cd backend/customer-service
-./mvnw spring-boot:run
+# Backend - clientes-service (exemplo, a partir da raiz)
+cd ../nexo-api/clientes-service
+mvn spring-boot:run
 
 # Infra local
 docker-compose up -d postgres redis rabbitmq kafka
