@@ -712,13 +712,3 @@ kubectl apply -f infra/k8s/
 - Notificações: `screenshots/11-notificacoes.png`
 
 ---
-
-## 11. Licença
-
-Projeto de portfólio / estudo. Uso livre para aprendizado.
-
----
-
-Pronto, é esse arquivo que vai fazer o recrutador entender o projeto sem precisar rodar ele.
-
-Quer que eu já gere também o `prompts/` do `ai-service`? Tipo os system prompts que a IA vai usar pra resumir e-mail, sugerir resposta e priorizar pendências, já prontos pra colar no código?
