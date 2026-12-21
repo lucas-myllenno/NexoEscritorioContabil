@@ -3,11 +3,12 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
-    "iniciar": "ng serve principal",
-    "compilar": "ng build principal",
-    "testar": "ng test principal --watch=false",
-    "executar:todos": "node node_modules/@angular-architects/module-federation/src/server/mf-dev-server.js",
-    "testar:e2e": "playwright test"
+    "iniciar": "ng serve host",
+    "compilar": "ng build host",
+    "testar": "ng test host --watch=false && ng test painel-mfe --watch=false",
+    "executar:todos": "node scripts/executar-desenvolvimento.cjs",
+    "testar:e2e": "playwright test",
+    "testar:jest": "jest --runInBand"
   },
   "private": true,
   "packageManager": "npm@12.2.3",
@@ -32,7 +33,9 @@
     "@angular/compiler-cli": "^22.3.0",
     "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4.3.5",
+    "@types/jest": "^30.0.0",
     "@types/node": "^26.6.12",
+    "jest": "^30.5.2",
     "jsdom": "^31.0.0",
     "postcss": "^8.5.35",
     "prettier": "^3.8.1",

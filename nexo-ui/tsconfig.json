@@ -23,43 +23,49 @@
       "path": "./projects/host/tsconfig.app.json"
     },
     {
-      "path": "./projects/host/tsconfig.spec.json"
+      "path": "./projects/host/tsconfig.teste.json"
     },
     {
-      "path": "./projects/customers-mfe/tsconfig.app.json"
+      "path": "./projects/clientes-mfe/tsconfig.app.json"
     },
     {
-      "path": "./projects/customers-mfe/tsconfig.spec.json"
+      "path": "./projects/clientes-mfe/tsconfig.teste.json"
     },
     {
-      "path": "./projects/contacts-mfe/tsconfig.app.json"
+      "path": "./projects/contatos-mfe/tsconfig.app.json"
     },
     {
-      "path": "./projects/contacts-mfe/tsconfig.spec.json"
+      "path": "./projects/contatos-mfe/tsconfig.teste.json"
     },
     {
-      "path": "./projects/campaigns-mfe/tsconfig.app.json"
+      "path": "./projects/campanhas-mfe/tsconfig.app.json"
     },
     {
-      "path": "./projects/campaigns-mfe/tsconfig.spec.json"
+      "path": "./projects/campanhas-mfe/tsconfig.teste.json"
     },
     {
       "path": "./projects/emails-mfe/tsconfig.app.json"
     },
     {
-      "path": "./projects/emails-mfe/tsconfig.spec.json"
+      "path": "./projects/emails-mfe/tsconfig.teste.json"
     },
     {
-      "path": "./projects/documents-mfe/tsconfig.app.json"
+      "path": "./projects/documentos-mfe/tsconfig.app.json"
     },
     {
-      "path": "./projects/documents-mfe/tsconfig.spec.json"
+      "path": "./projects/documentos-mfe/tsconfig.teste.json"
     },
     {
-      "path": "./projects/ai-mfe/tsconfig.app.json"
+      "path": "./projects/ia-mfe/tsconfig.app.json"
     },
     {
-      "path": "./projects/ai-mfe/tsconfig.spec.json"
+      "path": "./projects/ia-mfe/tsconfig.teste.json"
+    },
+    {
+      "path": "./projects/painel-mfe/tsconfig.app.json"
+    },
+    {
+      "path": "./projects/painel-mfe/tsconfig.teste.json"
     }
   ]
 }

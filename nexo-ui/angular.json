@@ -7,35 +7,40 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "principal": {
+    "host": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
           "style": "scss"
         }
       },
-      "root": "projects/principal",
-      "sourceRoot": "projects/principal/src",
+      "root": "projects/host",
+      "sourceRoot": "projects/host/src",
       "prefix": "nexo",
       "architect": {
         "build": {
           "builder": "@angular-builders/custom-webpack:browser",
           "options": {
-            "tsConfig": "projects/principal/tsconfig.aplicacao.json",
+            "tsConfig": "projects/host/tsconfig.app.json",
             "inlineStyleLanguage": "scss",
             "assets": [
               {
                 "glob": "**/*",
-                "input": "projects/principal/public",
+                "input": "projects/host/public",
                 "output": "."
+              },
+              {
+                "glob": "favicon.*",
+                "input": "projects/shared/favicon",
+                "output": "shared/favicon"
               }
             ],
-            "styles": ["estilos-tailwind.css", "projects/principal/src/estilos.scss"],
-            "main": "projects/principal/src/principal.ts",
-            "outputPath": "dist/principal",
-            "index": "projects\\principal\\src\\index.html",
+            "styles": ["estilos-tailwind.css", "projects/host/src/style.scss"],
+            "main": "projects/host/src/main.ts",
+            "outputPath": "dist/host",
+            "index": "projects\\host\\src\\index.html",
             "customWebpackConfig": {
-              "path": "projects/principal/configuracao.webpack.js"
+              "path": "projects/host/configuracao.webpack.js"
             },
             "commonChunk": false,
             "extractLicenses": false
@@ -56,7 +61,7 @@
               ],
               "outputHashing": "all",
               "customWebpackConfig": {
-                "path": "projects/principal/configuracao.producao.webpack.js"
+                "path": "projects/host/configuracao.producao.webpack.js"
               }
             },
             "development": {
@@ -71,16 +76,105 @@
           "builder": "@angular-builders/custom-webpack:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "principal:build:production"
+              "buildTarget": "host:build:production"
             },
             "development": {
-              "buildTarget": "principal:build:development"
+              "buildTarget": "host:build:development"
             }
           },
           "defaultConfiguration": "development",
           "options": {
             "port": 4200,
             "publicHost": "http://localhost:4200",
+            "headers": {
+              "Access-Control-Allow-Origin": "*"
+            }
+          }
+        },
+        "test": {
+          "builder": "@angular/build:unit-test"
+        }
+      }
+    },
+    "painel-mfe": {
+      "projectType": "application",
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      },
+      "root": "projects/painel-mfe",
+      "sourceRoot": "projects/painel-mfe/src",
+      "prefix": "nexo",
+      "architect": {
+        "build": {
+          "builder": "@angular-builders/custom-webpack:browser",
+          "options": {
+            "tsConfig": "projects/painel-mfe/tsconfig.app.json",
+            "inlineStyleLanguage": "scss",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "projects/painel-mfe/public",
+                "output": "."
+              },
+              {
+                "glob": "favicon.*",
+                "input": "projects/shared/favicon",
+                "output": "shared/favicon"
+              }
+            ],
+            "styles": ["estilos-tailwind.css", "projects/painel-mfe/src/style.scss"],
+            "main": "projects/painel-mfe/src/main.ts",
+            "outputPath": "dist/painel-mfe",
+            "index": "projects\\painel-mfe\\src\\index.html",
+            "customWebpackConfig": {
+              "path": "projects/painel-mfe/configuracao.webpack.js"
+            },
+            "commonChunk": false,
+            "extractLicenses": false
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kB",
+                  "maximumError": "1MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "all",
+              "customWebpackConfig": {
+                "path": "projects/painel-mfe/configuracao.producao.webpack.js"
+              }
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular-builders/custom-webpack:dev-server",
+          "configurations": {
+            "production": {
+              "buildTarget": "painel-mfe:build:production"
+            },
+            "development": {
+              "buildTarget": "painel-mfe:build:development"
+            }
+          },
+          "defaultConfiguration": "development",
+          "options": {
+            "port": 4201,
+            "publicHost": "http://localhost:4201",
             "headers": {
               "Access-Control-Allow-Origin": "*"
             }
@@ -105,17 +199,22 @@
         "build": {
           "builder": "@angular-builders/custom-webpack:browser",
           "options": {
-            "tsConfig": "projects/clientes-mfe/tsconfig.aplicacao.json",
+            "tsConfig": "projects/clientes-mfe/tsconfig.app.json",
             "inlineStyleLanguage": "scss",
             "assets": [
               {
                 "glob": "**/*",
                 "input": "projects/clientes-mfe/public",
                 "output": "."
+              },
+              {
+                "glob": "favicon.*",
+                "input": "projects/shared/favicon",
+                "output": "shared/favicon"
               }
             ],
-            "styles": ["estilos-tailwind.css", "projects/clientes-mfe/src/estilos.scss"],
-            "main": "projects/clientes-mfe/src/principal.ts",
+            "styles": ["estilos-tailwind.css", "projects/clientes-mfe/src/style.scss"],
+            "main": "projects/clientes-mfe/src/main.ts",
             "outputPath": "dist/clientes-mfe",
             "index": "projects\\clientes-mfe\\src\\index.html",
             "customWebpackConfig": {
@@ -163,8 +262,8 @@
           },
           "defaultConfiguration": "development",
           "options": {
-            "port": 4201,
-            "publicHost": "http://localhost:4201",
+            "port": 4202,
+            "publicHost": "http://localhost:4202",
             "headers": {
               "Access-Control-Allow-Origin": "*"
             }
@@ -189,17 +288,22 @@
         "build": {
           "builder": "@angular-builders/custom-webpack:browser",
           "options": {
-            "tsConfig": "projects/contatos-mfe/tsconfig.aplicacao.json",
+            "tsConfig": "projects/contatos-mfe/tsconfig.app.json",
             "inlineStyleLanguage": "scss",
             "assets": [
               {
                 "glob": "**/*",
                 "input": "projects/contatos-mfe/public",
                 "output": "."
+              },
+              {
+                "glob": "favicon.*",
+                "input": "projects/shared/favicon",
+                "output": "shared/favicon"
               }
             ],
-            "styles": ["estilos-tailwind.css", "projects/contatos-mfe/src/estilos.scss"],
-            "main": "projects/contatos-mfe/src/principal.ts",
+            "styles": ["estilos-tailwind.css", "projects/contatos-mfe/src/style.scss"],
+            "main": "projects/contatos-mfe/src/main.ts",
             "outputPath": "dist/contatos-mfe",
             "index": "projects\\contatos-mfe\\src\\index.html",
             "customWebpackConfig": {
@@ -247,8 +351,8 @@
           },
           "defaultConfiguration": "development",
           "options": {
-            "port": 4202,
-            "publicHost": "http://localhost:4202",
+            "port": 4203,
+            "publicHost": "http://localhost:4203",
             "headers": {
               "Access-Control-Allow-Origin": "*"
             }
@@ -273,17 +377,22 @@
         "build": {
           "builder": "@angular-builders/custom-webpack:browser",
           "options": {
-            "tsConfig": "projects/campanhas-mfe/tsconfig.aplicacao.json",
+            "tsConfig": "projects/campanhas-mfe/tsconfig.app.json",
             "inlineStyleLanguage": "scss",
             "assets": [
               {
                 "glob": "**/*",
                 "input": "projects/campanhas-mfe/public",
                 "output": "."
+              },
+              {
+                "glob": "favicon.*",
+                "input": "projects/shared/favicon",
+                "output": "shared/favicon"
               }
             ],
-            "styles": ["estilos-tailwind.css", "projects/campanhas-mfe/src/estilos.scss"],
-            "main": "projects/campanhas-mfe/src/principal.ts",
+            "styles": ["estilos-tailwind.css", "projects/campanhas-mfe/src/style.scss"],
+            "main": "projects/campanhas-mfe/src/main.ts",
             "outputPath": "dist/campanhas-mfe",
             "index": "projects\\campanhas-mfe\\src\\index.html",
             "customWebpackConfig": {
@@ -331,8 +440,8 @@
           },
           "defaultConfiguration": "development",
           "options": {
-            "port": 4203,
-            "publicHost": "http://localhost:4203",
+            "port": 4204,
+            "publicHost": "http://localhost:4204",
             "headers": {
               "Access-Control-Allow-Origin": "*"
             }
@@ -357,17 +466,22 @@
         "build": {
           "builder": "@angular-builders/custom-webpack:browser",
           "options": {
-            "tsConfig": "projects/emails-mfe/tsconfig.aplicacao.json",
+            "tsConfig": "projects/emails-mfe/tsconfig.app.json",
             "inlineStyleLanguage": "scss",
             "assets": [
               {
                 "glob": "**/*",
                 "input": "projects/emails-mfe/public",
                 "output": "."
+              },
+              {
+                "glob": "favicon.*",
+                "input": "projects/shared/favicon",
+                "output": "shared/favicon"
               }
             ],
-            "styles": ["estilos-tailwind.css", "projects/emails-mfe/src/estilos.scss"],
-            "main": "projects/emails-mfe/src/principal.ts",
+            "styles": ["estilos-tailwind.css", "projects/emails-mfe/src/style.scss"],
+            "main": "projects/emails-mfe/src/main.ts",
             "outputPath": "dist/emails-mfe",
             "index": "projects\\emails-mfe\\src\\index.html",
             "customWebpackConfig": {
@@ -415,8 +529,8 @@
           },
           "defaultConfiguration": "development",
           "options": {
-            "port": 4204,
-            "publicHost": "http://localhost:4204",
+            "port": 4205,
+            "publicHost": "http://localhost:4205",
             "headers": {
               "Access-Control-Allow-Origin": "*"
             }
@@ -441,17 +555,22 @@
         "build": {
           "builder": "@angular-builders/custom-webpack:browser",
           "options": {
-            "tsConfig": "projects/documentos-mfe/tsconfig.aplicacao.json",
+            "tsConfig": "projects/documentos-mfe/tsconfig.app.json",
             "inlineStyleLanguage": "scss",
             "assets": [
               {
                 "glob": "**/*",
                 "input": "projects/documentos-mfe/public",
                 "output": "."
+              },
+              {
+                "glob": "favicon.*",
+                "input": "projects/shared/favicon",
+                "output": "shared/favicon"
               }
             ],
-            "styles": ["estilos-tailwind.css", "projects/documentos-mfe/src/estilos.scss"],
-            "main": "projects/documentos-mfe/src/principal.ts",
+            "styles": ["estilos-tailwind.css", "projects/documentos-mfe/src/style.scss"],
+            "main": "projects/documentos-mfe/src/main.ts",
             "outputPath": "dist/documentos-mfe",
             "index": "projects\\documentos-mfe\\src\\index.html",
             "customWebpackConfig": {
@@ -499,8 +618,8 @@
           },
           "defaultConfiguration": "development",
           "options": {
-            "port": 4205,
-            "publicHost": "http://localhost:4205",
+            "port": 4206,
+            "publicHost": "http://localhost:4206",
             "headers": {
               "Access-Control-Allow-Origin": "*"
             }
@@ -525,17 +644,22 @@
         "build": {
           "builder": "@angular-builders/custom-webpack:browser",
           "options": {
-            "tsConfig": "projects/ia-mfe/tsconfig.aplicacao.json",
+            "tsConfig": "projects/ia-mfe/tsconfig.app.json",
             "inlineStyleLanguage": "scss",
             "assets": [
               {
                 "glob": "**/*",
                 "input": "projects/ia-mfe/public",
                 "output": "."
+              },
+              {
+                "glob": "favicon.*",
+                "input": "projects/shared/favicon",
+                "output": "shared/favicon"
               }
             ],
-            "styles": ["estilos-tailwind.css", "projects/ia-mfe/src/estilos.scss"],
-            "main": "projects/ia-mfe/src/principal.ts",
+            "styles": ["estilos-tailwind.css", "projects/ia-mfe/src/style.scss"],
+            "main": "projects/ia-mfe/src/main.ts",
             "outputPath": "dist/ia-mfe",
             "index": "projects\\ia-mfe\\src\\index.html",
             "customWebpackConfig": {
@@ -583,8 +707,8 @@
           },
           "defaultConfiguration": "development",
           "options": {
-            "port": 4206,
-            "publicHost": "http://localhost:4206",
+            "port": 4207,
+            "publicHost": "http://localhost:4207",
             "headers": {
               "Access-Control-Allow-Origin": "*"
             }

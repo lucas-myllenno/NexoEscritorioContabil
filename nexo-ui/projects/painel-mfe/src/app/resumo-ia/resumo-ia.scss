@@ -1,0 +1,112 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h2 {
+  font-size: 22px;
+  letter-spacing: -0.025em;
+}
+
+.resumo-ia {
+  border-radius: 19px;
+  padding: clamp(18px, 1.6vw, 30px);
+  background:
+    radial-gradient(ellipse at 100% 0%, #278255 0, transparent 43%),
+    linear-gradient(160deg, #196b46, #004431 75%);
+  color: #f4fff8;
+}
+
+.resumo-ia h2 {
+  color: white;
+  margin-top: 14px;
+}
+
+.brilho-ia {
+  border-radius: 15px;
+  background: #ffffff20;
+  color: #c5ffe0;
+  font-size: 25px;
+}
+
+.atualizacao {
+  display: block;
+  margin-top: 5px;
+  color: #aee7c9;
+}
+
+.texto-resumo {
+  font-size: clamp(15px, 0.95vw, 18px);
+  line-height: 1.55;
+  margin: 24px 0;
+}
+
+.sugestao {
+  border: 1px solid #c6ffdf50;
+  border-radius: 14px;
+  padding: 14px;
+  background: #ffffff12;
+}
+
+.sugestao > nexo-icone {
+  color: #ffe3a0;
+}
+
+.sugestao p {
+  font-size: 14px;
+  line-height: 1.45;
+  margin-top: 6px;
+}
+
+.sugestao button {
+  grid-column: 1 / -1;
+  background: #effaf3;
+  color: #075438;
+  margin-top: 5px;
+}
+
+.proximas {
+  border-top: 1px solid #ffffff30;
+  margin-top: 22px;
+  padding-top: 18px;
+}
+
+h3 {
+  font-size: 17px;
+}
+
+.proximas button {
+  color: inherit;
+  padding: 8px 0;
+  width: 100%;
+  text-align: left;
+  min-height: 56px;
+  white-space: normal;
+  font-weight: 400;
+}
+
+.proximas button span {
+  flex: 1;
+  font-size: 14px;
+}
+
+.proximas small {
+  display: block;
+  color: #bde7d1;
+  margin-top: 4px;
+}
+
+.gerar-resumo {
+  width: 100%;
+  margin-top: 10px;
+  color: white;
+  border-color: #ffffff55;
+  --mat-button-outlined-label-text-color: #fff;
+  --mat-button-outlined-outline-color: #ffffff80;
+}

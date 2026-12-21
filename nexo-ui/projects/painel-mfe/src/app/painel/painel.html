@@ -1,0 +1,247 @@
+<nexo-sidebar
+  (buscar)="focarBusca()"
+  (informacao)="informar($event.titulo, $event.descricao)">
+  <main class="min-w-0 p-[clamp(18px,1.5vw,28px)] max-[760px]:p-4">
+    <nexo-toolbar titulo="Painel do Contador"
+      subtitulo="Gerencie empresas, contatos e pendências em um só lugar."
+      [mostrarBusca]="true" [busca]="busca()" (buscaAlterada)="alterarBusca($event)"
+      (novoCliente)="novoCliente()" (novoContato)="novoContato()" />
+
+    <div
+      class="grid grid-cols-[minmax(0,1fr)_minmax(245px,25%)] items-start gap-[clamp(14px,1.3vw,24px)] max-[1250px]:grid-cols-[minmax(0,1fr)_245px] max-[1050px]:grid-cols-1">
+      <div class="grid min-w-0 gap-4">
+        <section
+          class="grid grid-cols-4 gap-3 max-[760px]:grid-cols-2"
+          aria-label="Indicadores da carteira">
+          @for (indicador of indicadores(); track indicador.titulo) {
+            <mat-card appearance="outlined" class="indicador">
+              <span class="icone-indicador"><nexo-icone [nome]="indicador.icone" /></span>
+              <span class="nome-indicador">{{ indicador.titulo }}</span>
+              <strong>{{ indicador.valor }}</strong>
+              <small [class.alerta]="indicador.alerta">{{ indicador.alerta ? '' : '↑ ' }}{{ indicador.detalhe }}</small>
+            </mat-card>
+          }
+        </section>
+
+        <mat-card appearance="outlined" class="empresas">
+          <div class="cabecalho-empresas">
+            <h2>Empresas</h2>
+            <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2.5">
+              <div class="flex flex-wrap gap-1" aria-label="Filtrar por status">
+                @for (item of statusDisponiveis; track item) {
+                  <button
+                    mat-button
+                    [class.aba-ativa]="status() === item"
+                    [attr.aria-pressed]="status() === item"
+                    (click)="filtrar(item)">
+                    {{
+                      item === 'Ativa'
+                        ? 'Ativas'
+                        : item === 'Pendente'
+                          ? 'Pendentes'
+                          : item === 'Inativa'
+                            ? 'Inativas'
+                            : item
+                    }}
+                  </button>
+                }
+              </div>
+              <div class="flex items-center gap-2.5 max-[440px]:flex-wrap">
+                <button mat-stroked-button [matMenuTriggerFor]="menuFiltro">
+                  <nexo-icone nome="filtro" />
+                  Filtrar
+                </button>
+                <mat-menu #menuFiltro="matMenu">
+                  @for (item of statusDisponiveis; track item) {
+                    <button mat-menu-item (click)="filtrar(item)">{{ item }}</button>
+                  }
+                </mat-menu>
+                <button mat-stroked-button (click)="exportar()">
+                  <nexo-icone nome="baixar" />
+                  Exportar
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table mat-table [dataSource]="exibidas()" aria-label="Empresas da carteira">
+              <ng-container matColumnDef="empresa">
+                <th mat-header-cell *matHeaderCellDef>Empresa</th>
+                <td mat-cell *matCellDef="let empresa">
+                  <div class="celula-pessoa">
+                    <span class="sigla" [attr.data-cor]="empresa.id % 5">{{ empresa.sigla }}</span>
+                    <span>
+                      <strong>{{ empresa.nome }}</strong>
+                      <small>{{ empresa.segmento }}</small>
+                      <small>{{ empresa.cnpj }}</small>
+                    </span>
+                  </div>
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="contato">
+                <th mat-header-cell *matHeaderCellDef>Contato</th>
+                <td mat-cell *matCellDef="let empresa">
+                  <div class="celula-pessoa">
+                    <span class="avatar-contato" [attr.data-cor]="empresa.id % 5">{{
+                        empresa.contato.charAt(0)
+                      }}</span>
+                    <span>
+                      <strong>{{ empresa.contato }}</strong>
+                      <small>{{ empresa.email }}</small>
+                    </span>
+                  </div>
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="categoria">
+                <th mat-header-cell *matHeaderCellDef>Função</th>
+                <td mat-cell *matCellDef="let empresa">
+                  <div class="categorias">
+                    <span class="etiqueta" [attr.data-categoria]="empresa.categoria">{{
+                        empresa.categoria
+                      }}</span>
+                    <span class="etiqueta" [attr.data-categoria]="empresa.categoriaSecundaria">{{
+                        empresa.categoriaSecundaria
+                      }}</span>
+                  </div>
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="documentos">
+                <th mat-header-cell *matHeaderCellDef>Documentos</th>
+                <td mat-cell *matCellDef="let empresa">
+                  <div class="progresso">
+                    <span>{{ empresa.documentosRecebidos }}/{{ empresa.documentosTotal }}</span>
+                    <div class="trilho">
+                      <i [class.baixo]="empresa.documentosRecebidos < empresa.documentosTotal * 0.6"
+                         [style.width.%]="
+                          empresa.documentosTotal
+                            ? (empresa.documentosRecebidos / empresa.documentosTotal) * 100
+                            : 0">
+                      </i>
+                    </div>
+                  </div>
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="status">
+                <th mat-header-cell *matHeaderCellDef>Status</th>
+                <td mat-cell *matCellDef="let empresa">
+                  <span class="estado" [attr.data-status]="empresa.status">
+                    ● {{ empresa.status }}
+                  </span>
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="interacao">
+                <th mat-header-cell *matHeaderCellDef>Última interação</th>
+                <td mat-cell *matCellDef="let empresa">{{ empresa.ultimaInteracao }}</td>
+              </ng-container>
+              <ng-container matColumnDef="acoes">
+                <th mat-header-cell *matHeaderCellDef>
+                  <span class="visualmente-oculto">Ações</span>
+                </th>
+                <td mat-cell *matCellDef="let empresa">
+                  <button
+                    mat-icon-button
+                    [attr.aria-label]="'Ações de ' + empresa.nome"
+                    [matMenuTriggerFor]="menuEmpresa"
+                    [matMenuTriggerData]="{ empresa: empresa }">
+                    ···
+                  </button>
+                </td>
+              </ng-container>
+              <tr mat-header-row *matHeaderRowDef="colunas"></tr>
+              <tr mat-row *matRowDef="let linha; columns: colunas"></tr>
+            </table>
+            <mat-menu #menuEmpresa="matMenu">
+              <ng-template matMenuContent let-empresa="empresa">
+                <button mat-menu-item (click)="verEmpresa(empresa)">Ver detalhes</button>
+              </ng-template>
+            </mat-menu>
+            @if (!filtradas().length) {
+              <p class="p-7 text-center text-slate-600" role="status">
+                Nenhuma empresa encontrada.
+              </p>
+            }
+          </div>
+          <mat-paginator
+            [length]="filtradas().length"
+            [pageSize]="tamanhoPagina"
+            [pageIndex]="pagina()"
+            [hidePageSize]="true"
+            [showFirstLastButtons]="true"
+            (page)="mudarPagina($event)" />
+        </mat-card>
+
+        <section
+          class="grid grid-cols-4 gap-3 max-[1250px]:grid-cols-2 max-[440px]:grid-cols-1"
+          aria-label="Atividades da carteira">
+          <mat-card appearance="outlined" class="resumo-menor">
+            <span class="mini-titulo">
+              <nexo-icone nome="email" /> <strong>Campanhas de E-mail</strong>
+            </span>
+            <p>4 envios programados</p>
+            <div class="barras" aria-hidden="true">
+              @for (altura of [36, 24, 40, 56, 48, 72, 58, 83, 96]; track $index) {
+                <i [style.height.%]="altura"></i>
+              }
+            </div>
+            <small>Próximo envio: amanhã, 09h</small>
+            <a mat-button routerLink="/campanhas">
+              Ver todas <nexo-icone nome="seta" />
+            </a>
+          </mat-card>
+          <mat-card appearance="outlined" class="resumo-menor">
+            <span class="mini-titulo">
+              <nexo-icone nome="calendario" /> <strong>Lembretes</strong>
+            </span>
+            <ul>
+              <li>Contrato Vetor Logística vence em 3 dias</li>
+              <li>Enviar balancete Azul Contábil</li>
+              <li>Reunião com Clínica Torres</li>
+            </ul>
+            @if (estado.lembretesCriados()) {
+              <small>{{ estado.lembretesCriados() }} criado(s) agora</small>
+            }
+            <button mat-button (click)="criarLembrete()">
+              Criar lembrete
+              <nexo-icone nome="seta" />
+            </button>
+          </mat-card>
+          <mat-card appearance="outlined" class="resumo-menor">
+            <span class="mini-titulo">
+              <nexo-icone nome="sino" /> <strong>Próximas tarefas</strong>
+            </span>
+            <ul>
+              <li>Contrato Vetor Logística <small>Hoje</small></li>
+              <li>Enviar balancete Azul Contábil <small>Amanhã</small></li>
+              <li>Reunião com Clínica Torres</li>
+            </ul>
+            <button
+              mat-button
+              (click)="informar(
+                  'Próximas tarefas',
+                  'Hoje: contrato Vetor Logística. Amanhã: balancete Azul Contábil.')">
+              Ver todas
+              <nexo-icone nome="seta" />
+            </button>
+          </mat-card>
+          <mat-card appearance="outlined" class="resumo-menor">
+            <span class="mini-titulo">
+              <nexo-icone nome="documento" /> <strong>Documentos pendentes</strong>
+            </span>
+            <b class="numero-documentos">{{ resumo.documentosPendentes }}</b>
+            <p>aguardando envio</p>
+            <a mat-button routerLink="/documentos">
+              Ver documentos <nexo-icone nome="seta" />
+            </a>
+          </mat-card>
+        </section>
+      </div>
+
+      <nexo-resumo-ia
+        [texto]="resumoAtual()"
+        [sugestao]="resumo.sugestao"
+        (criarLembrete)="criarLembrete()"
+        (gerarResumo)="gerarResumo()"
+        (informacao)="informar($event.titulo, $event.descricao)" />
+    </div>
+  </main>
+</nexo-sidebar>
