@@ -1,0 +1,52 @@
+@use '@angular/material' as mat;
+
+:host {
+  display: block;
+  @include mat.sidenav-overrides(
+    (
+      container-width: clamp(205px, 13.35vw, 254px),
+      container-shape: 0,
+      container-background-color: #003d2d,
+      container-text-color: #eefbf5,
+      content-background-color: #edf5f1,
+    )
+  );
+  @include mat.list-overrides(
+    (
+      list-item-label-text-color: #e1f4e9,
+      list-item-leading-icon-color: #b4dfca,
+      list-item-hover-label-text-color: #fff,
+      list-item-focus-label-text-color: #fff,
+      active-indicator-color: #116648,
+      active-indicator-shape: 10px,
+      list-item-one-line-container-height: 42px,
+      list-item-leading-icon-start-space: 12px,
+      list-item-leading-icon-end-space: 14px,
+      list-item-label-text-size: 14px,
+    )
+  );
+}
+
+mat-sidenav {
+  background: linear-gradient(165deg, #002f24, #003d2d);
+}
+
+@media (max-height: 700px) {
+  :host {
+    @include mat.list-overrides(
+      (
+        list-item-one-line-container-height: 36px,
+      )
+    );
+  }
+}
+
+@media (max-width: 760px) {
+  :host {
+    @include mat.sidenav-overrides(
+      (
+        container-width: min(280px, 85vw),
+      )
+    );
+  }
+}

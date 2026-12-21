@@ -1,0 +1,9 @@
+{
+  "painel": "http://localhost:4201/remoteEntry.js",
+  "clientes": "http://localhost:4202/remoteEntry.js",
+  "contatos": "http://localhost:4203/remoteEntry.js",
+  "campanhas": "http://localhost:4204/remoteEntry.js",
+  "emails": "http://localhost:4205/remoteEntry.js",
+  "documentos": "http://localhost:4206/remoteEntry.js",
+  "ia": "http://localhost:4207/remoteEntry.js"
+}

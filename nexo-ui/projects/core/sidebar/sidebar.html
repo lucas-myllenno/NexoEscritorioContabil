@@ -1,0 +1,103 @@
+<mat-sidenav-container class="min-h-screen">
+  <mat-sidenav
+    class="navegacao-principal"
+    [mode]="movel() ? 'over' : 'side'"
+    [opened]="!movel() || menuAberto()"
+    [fixedInViewport]="true"
+    [autoFocus]="movel()"
+    (closedStart)="fecharMenu()"
+    aria-label="Menu principal"
+  >
+    <div class="flex h-full min-h-0 flex-col px-2 py-4">
+      <a
+        routerLink="/painel"
+        aria-label="Nexo, painel"
+        (click)="fecharMenu()"
+        class="mx-2 mb-6 flex items-center gap-3 text-white no-underline"
+      >
+        <svg viewBox="0 0 44 44" aria-hidden="true" class="size-11 shrink-0">
+          <path fill="#a0ffe0" d="M3 13 12 5l9 7v12l-9-7v20L3 32z" />
+          <path fill="#23e6a6" d="m12 5 9 1 13 12V7l8-5v28l-9 9-12-10V17l13 11v-3z" />
+        </svg>
+        <span class="grid">
+          <strong class="text-3xl leading-none tracking-tight">Nexo</strong>
+          <small class="text-base text-emerald-300">plataforma</small>
+        </span>
+      </a>
+      <mat-nav-list aria-label="Navegação principal" class="mt-4! p-0!">
+        @for (item of navegacao; track item.rota) {
+          <a
+            mat-list-item
+            [routerLink]="item.rota"
+            routerLinkActive
+            #rotaAtiva="routerLinkActive"
+            [activated]="rotaAtiva.isActive"
+            (click)="fecharMenu()"
+          >
+            <nexo-icone matListItemIcon [nome]="item.icone" />
+            <span matListItemTitle>{{ item.titulo }}</span>
+            @if (item.rota === '/contatos' && totalContatos() !== undefined) {
+              <span matListItemMeta class="rounded bg-emerald-700 px-2 text-xs text-white!">{{ totalContatos() }}</span>
+            }
+            @if (item.rota === '/emails') {
+              <span matListItemMeta class="rounded bg-emerald-700 px-2 text-xs text-white!"
+                >{{ emailsNaoLidos() }}</span
+              >
+            }
+            @if (item.rota === '/ia') {
+              <span matListItemMeta class="rounded bg-emerald-700 px-2 text-xs text-white!"
+                >Novo</span
+              >
+            }
+          </a>
+        }
+      </mat-nav-list>
+      <div class="mt-auto pt-3">
+        <mat-card
+          class="gap-1.5 rounded-2xl! border border-white/25 bg-linear-to-br! from-emerald-700 to-emerald-950 p-4 text-white! [@media(max-height:700px)]:hidden"
+        >
+          <nexo-icone nome="brilho" class="text-xl text-emerald-300" />
+          <strong class="text-sm">Assistente Nexo IA</strong>
+          <p class="text-xs leading-relaxed text-emerald-50">
+            Automatize cobranças e resumos para seus clientes.
+          </p>
+          <a mat-flat-button routerLink="/ia" class="bg-emerald-50! text-emerald-900!">
+            <span class="inline-flex items-center justify-center gap-2">
+              Conhecer agora <nexo-icone nome="seta" />
+            </span>
+          </a>
+        </mat-card>
+        <button mat-button [matMenuTriggerFor]="menuPerfil" class="mt-3 w-full text-white!">
+          <span class="flex w-full items-center gap-2">
+            <span
+              class="grid size-10 place-items-center rounded-full bg-emerald-100 font-semibold text-emerald-900"
+              >MC</span
+            >
+            <span class="grid text-left leading-tight">
+              <strong>Mariana Costa</strong><small class="text-emerald-200">Contadora</small>
+            </span>
+            <span class="ml-auto">···</span>
+          </span>
+        </button>
+        <mat-menu #menuPerfil="matMenu">
+          <button
+            mat-menu-item
+            (click)="informar('Mariana Costa', 'Perfil de demonstração · Contadora')"
+          >
+            Ver perfil
+          </button>
+          <a mat-menu-item routerLink="/login">Voltar à tela de entrada</a>
+        </mat-menu>
+      </div>
+    </div>
+  </mat-sidenav>
+  <mat-sidenav-content class="min-h-screen">
+    <header class="flex items-center gap-2 bg-emerald-950 px-3 py-1 text-white min-[761px]:hidden">
+      <button mat-icon-button aria-label="Abrir navegação" (click)="menuAberto.set(true)">
+        <nexo-icone nome="menu" />
+      </button>
+      <strong>Nexo</strong>
+    </header>
+    <ng-content />
+  </mat-sidenav-content>
+</mat-sidenav-container>

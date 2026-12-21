@@ -1,0 +1,41 @@
+<mat-toolbar class="flex flex-wrap items-center justify-between gap-4">
+  <div class="min-w-0">
+    <h1>{{ titulo() }} @if (iconeTitulo(); as icone) { <nexo-icone class="icone-titulo" [nome]="icone" /> }</h1>
+    <p>{{ subtitulo() }}</p>
+  </div>
+  <div class="flex flex-wrap items-center gap-2.5 max-[760px]:w-full">
+    @if (mostrarBusca()) {
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="busca">
+        <nexo-icone matPrefix nome="busca" />
+        <input #campoBusca matInput aria-label="Buscar empresa ou contato"
+          placeholder="Buscar empresa, contato..." [value]="busca()" (input)="alterarBusca($event)" />
+      </mat-form-field>
+    }
+    <button mat-stroked-button class="sino" aria-label="Notificações" [matMenuTriggerFor]="menuNotificacoes">
+      <span class="relative inline-flex">
+        <nexo-icone nome="sino" />
+        @if (notificacoesNaoLidas()) { <i aria-hidden="true"></i> }
+      </span>
+    </button>
+    <mat-menu #menuNotificacoes="matMenu">
+      <div class="menu-notificacoes">
+        <strong>Notificações</strong>
+        @if (notificacoesNaoLidas()) {
+          <p>Documento vencendo · Vetor Logística</p>
+          <p>Campanha concluída · Lembrete DAS</p>
+          <p>Novo contato aguardando · Thiago Prado</p>
+        } @else { <p>Você não tem notificações não lidas.</p> }
+      </div>
+      <button mat-menu-item (click)="lerNotificacoes()">Marcar todas como lidas</button>
+    </mat-menu>
+    @if (!acoesContextuais()) {
+    <button mat-stroked-button (click)="novoCliente.emit()">
+      <span class="inline-flex items-center justify-center gap-2"><nexo-icone nome="circuloMais" /> Novo cliente</span>
+    </button>
+    <button mat-flat-button class="adicionar" (click)="novoContato.emit()">
+      <span class="inline-flex items-center justify-center gap-2"><nexo-icone nome="mais" /> Adicionar contato</span>
+    </button>
+    }
+    <ng-content select="[acoesToolbar]" />
+  </div>
+</mat-toolbar>
