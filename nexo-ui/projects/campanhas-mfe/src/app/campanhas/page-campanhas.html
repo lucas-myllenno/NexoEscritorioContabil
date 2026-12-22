@@ -1,0 +1,175 @@
+<nexo-sidebar (buscar)="focarBusca()" (informacao)="informar($event.titulo, $event.descricao)">
+  <main class="min-w-0 p-[clamp(18px,1.5vw,28px)] max-[760px]:p-4">
+    <nav aria-label="Caminho da página" class="mb-2 flex items-center gap-2 text-sm text-emerald-800">
+      <span>Campanhas</span><span>/</span><a routerLink="/emails" class="text-inherit">E-mails</a>
+    </nav>
+    <nexo-toolbar titulo="Campanhas de E-mail"
+      subtitulo="Gerencie, envie e acompanhe comunicações para seus clientes." [acoesContextuais]="true">
+      <div acoesToolbar class="flex flex-wrap items-center gap-2">
+        <button mat-stroked-button [matMenuTriggerFor]="menuFiltro"><nexo-icone nome="filtro" /> Filtrar <nexo-icone nome="baixo" /></button>
+        <mat-menu #menuFiltro="matMenu">
+          <button mat-menu-item [matMenuTriggerFor]="menuStatus">Status</button>
+          <button mat-menu-item [matMenuTriggerFor]="menuCategoria">Categoria</button>
+          <button mat-menu-item (click)="limparFiltros()">Limpar filtros</button>
+        </mat-menu>
+        <mat-menu #menuStatus="matMenu">
+          <button mat-menu-item (click)="filtrarStatus('Todos')">Todos os status</button>
+          @for (item of statuses; track item) { <button mat-menu-item (click)="filtrarStatus(item)">{{ item }}</button> }
+        </mat-menu>
+        <mat-menu #menuCategoria="matMenu">
+          <button mat-menu-item (click)="filtrarCategoria('Todas')">Todas as categorias</button>
+          @for (item of categorias; track item) { <button mat-menu-item (click)="filtrarCategoria(item)">{{ item }}</button> }
+        </mat-menu>
+        <button mat-flat-button class="nova" (click)="novaCampanha()"><nexo-icone nome="mais" /> Nova campanha</button>
+      </div>
+    </nexo-toolbar>
+
+    <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="busca-campanha">
+        <nexo-icone matPrefix nome="busca" />
+        <input #campoBusca matInput aria-label="Buscar campanha, cliente ou categoria" placeholder="Buscar campanha, cliente ou categoria..."
+          [value]="busca()" (input)="alterarBusca($event)" />
+      </mat-form-field>
+      <button mat-stroked-button [matMenuTriggerFor]="menuPeriodo">
+        <nexo-icone nome="calendario" /> Período: Últimos {{ periodo() }} dias <nexo-icone nome="baixo" />
+      </button>
+      <mat-menu #menuPeriodo="matMenu">
+        @for (item of periodos; track item) {
+          <button mat-menu-item (click)="mudarPeriodo(item)">Últimos {{ item }} dias</button>
+        }
+      </mat-menu>
+    </div>
+    @if (status() !== 'Todos' || categoria() !== 'Todas') {
+      <button mat-button class="mb-3" (click)="limparFiltros()">Limpar filtros · {{ status() }} / {{ categoria() }}</button>
+    }
+    <section aria-label="Indicadores de campanhas" class="mb-5 grid grid-cols-4 gap-3 max-[900px]:grid-cols-2">
+      @for (indicador of indicadores(); track indicador.titulo) {
+        <mat-card appearance="outlined" class="indicador">
+          <span class="icone-indicador"><nexo-icone [nome]="indicador.icone" /></span>
+          <div class="min-w-0">
+            <span class="nome-indicador">{{ indicador.titulo }}</span>
+            <strong>{{ indicador.valor }}</strong>
+            <small>{{ indicador.detalhe }}</small>
+          </div>
+        </mat-card>
+      }
+    </section>
+
+    <div class="conteudo-campanhas grid items-start gap-5">
+      <section class="lista-campanhas" aria-label="Lista de campanhas">
+        <div class="overflow-x-auto">
+          <table class="w-full">
+            <thead><tr><th>Campanha</th><th>Status</th><th>Destinatários</th><th>Categoria</th><th>Abertura</th><th aria-label="Ações"></th></tr></thead>
+            <tbody>
+              @for (campanha of exibidas(); track campanha.id) {
+                <tr>
+                  <td>
+                    <div class="flex items-start gap-3">
+                      <span class="icone-campanha" [attr.data-status]="campanha.status"><nexo-icone [nome]="campanha.icone" /></span>
+                      <div>
+                        <button class="nome-campanha" (click)="detalhes(campanha)">{{ campanha.nome }}</button>
+                        <small>{{ campanha.descricao }}</small>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="etiqueta" [attr.data-status]="campanha.status"><i></i>{{ campanha.status }}</span></td>
+                  <td><span class="flex items-center gap-1.5 whitespace-nowrap"><nexo-icone nome="clientes" /> {{ campanha.destinatarios }} clientes</span></td>
+                  <td><span class="categoria">{{ campanha.categoria }}</span></td>
+                  <td>
+                    @if (campanha.abertura !== null) {
+                      <strong>{{ campanha.abertura }}%</strong>
+                      <div class="barra"><span [style.width.%]="campanha.abertura"></span></div>
+                    } @else { <span>—</span> }
+                  </td>
+                  <td>
+                    <button mat-icon-button [attr.aria-label]="'Ações de ' + campanha.nome" [matMenuTriggerFor]="menuAcoes">
+                      <nexo-icone nome="maisOpcoes" />
+                    </button>
+                    <mat-menu #menuAcoes="matMenu">
+                      <button mat-menu-item (click)="detalhes(campanha)">Ver detalhes</button>
+                      @if (campanha.status === 'Rascunho') {
+                        <button mat-menu-item (click)="editar(campanha)">Editar rascunho</button>
+                      }
+                      @if (campanha.status === 'Rascunho' || campanha.status === 'Pausada') {
+                        @if (campanha.status === 'Pausada' && campanha.enviados >= campanha.destinatarios) {
+                          <button mat-menu-item (click)="alterarStatus(campanha, 'Ativa')">Reativar campanha</button>
+                        } @else {
+                          <button mat-menu-item [disabled]="campanha.destinatarios <= campanha.enviados"
+                            (click)="alterarStatus(campanha, 'Enviando')">Iniciar envio simulado</button>
+                        }
+                      }
+                      @if (campanha.status === 'Ativa' || campanha.status === 'Enviando') {
+                        <button mat-menu-item (click)="alterarStatus(campanha, 'Pausada')">Pausar campanha</button>
+                      }
+                    </mat-menu>
+                  </td>
+                </tr>
+                @if (campanha.status === 'Enviando') {
+                  <tr class="linha-progresso">
+                    <td colspan="6">
+                      <div class="flex flex-wrap items-center gap-3">
+                        <span>{{ campanha.enviados }} de {{ campanha.destinatarios }} enviados</span>
+                        <div class="barra flex-1" role="progressbar" aria-label="Progresso do envio"
+                          [attr.aria-valuenow]="progresso(campanha)" aria-valuemin="0" aria-valuemax="100">
+                          <span [style.width.%]="progresso(campanha)"></span>
+                        </div>
+                        <strong>{{ progresso(campanha) }}%</strong>
+                      </div>
+                      <small class="mt-2 flex items-center gap-1.5"><i class="ponto"></i> Fila ativa · envio simulado</small>
+                    </td>
+                  </tr>
+                }
+              } @empty { <tr><td colspan="6" class="p-6 text-center">Nenhuma campanha encontrada.</td></tr> }
+            </tbody>
+          </table>
+        </div>
+        <footer class="flex flex-wrap items-center justify-between gap-3">
+          <span>Mostrando {{ inicio() }} a {{ fim() }} de {{ filtradas().length }} campanhas</span>
+          <nav class="flex items-center gap-1" aria-label="Páginas de campanhas">
+            <button mat-icon-button aria-label="Página anterior" [disabled]="pagina() === 0" (click)="mudarPagina(pagina() - 1)"><nexo-icone nome="seta" class="anterior" /></button>
+            @for (item of paginas(); track item) {
+              <button mat-button [class.pagina-ativa]="pagina() === item" [attr.aria-current]="pagina() === item ? 'page' : null"
+                (click)="mudarPagina(item)">{{ item + 1 }}</button>
+            }
+            <button mat-icon-button aria-label="Próxima página" [disabled]="pagina() + 1 >= totalPaginas()" (click)="mudarPagina(pagina() + 1)"><nexo-icone nome="seta" /></button>
+          </nav>
+        </footer>
+      </section>
+
+      <aside class="grid gap-4">
+        <section class="fila" aria-label="Fila de envios simulados">
+          <header class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h2 class="flex items-center gap-2"><i class="ponto"></i> Fila em tempo real</h2>
+              <p>Atualização local simulada</p>
+            </div>
+            <span class="selo-simulacao">● Simulação</span>
+          </header>
+          <div class="eventos">
+            @for (evento of eventos(); track $index) {
+              <div class="evento flex items-center gap-3">
+                <span class="avatar-evento"><nexo-icone [nome]="evento.evento === 'Aberto' ? 'olho' : evento.evento === 'Clique no link' ? 'cursor' : 'email'" /></span>
+                <div class="min-w-0 flex-1"><strong>{{ evento.email }}</strong><small>{{ evento.evento }}</small></div>
+                <time>{{ evento.quando }}</time>
+              </div>
+            }
+          </div>
+          <div class="totais grid grid-cols-3 gap-2">
+            <div><small>Na fila</small><strong>{{ fila().aguardando }}</strong></div>
+            <div><small>Entregues</small><strong class="text-emerald-300">{{ fila().entregues }}</strong></div>
+            <div><small>Falhas</small><strong>{{ fila().falhas }}</strong></div>
+          </div>
+          <button mat-button class="logs" (click)="verEventos()">Ver logs <nexo-icone nome="seta" /></button>
+        </section>
+        <mat-card appearance="outlined" class="cartao-ia">
+          <span class="icone-indicador"><nexo-icone nome="brilho" /></span>
+          <div>
+            <h2>Criar com IA</h2>
+            <p>Gere assuntos e conteúdos em português com tom ideal para seus clientes.</p>
+            <button mat-button (click)="novaCampanha(true)">Gerar campanha com IA <nexo-icone nome="seta" /></button>
+          </div>
+        </mat-card>
+      </aside>
+    </div>
+  </main>
+</nexo-sidebar>

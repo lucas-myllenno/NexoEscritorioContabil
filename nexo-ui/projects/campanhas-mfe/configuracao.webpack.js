@@ -7,7 +7,7 @@ module.exports = withModuleFederationPlugin({
   name: 'campanhas-mfe',
 
   exposes: {
-    './Rotas': './projects/campanhas-mfe/src/aplicacao/aplicacao.rotas.ts',
+    './Rotas': './projects/campanhas-mfe/src/app/app.rotas.ts',
   },
 
   shared: {
