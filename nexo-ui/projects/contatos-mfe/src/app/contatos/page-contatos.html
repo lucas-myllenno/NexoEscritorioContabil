@@ -1,0 +1,104 @@
+<nexo-sidebar [totalContatos]="totalContatos()" (buscar)="focoBusca()" (informacao)="informar($event.titulo, $event.descricao)">
+  <main class="min-w-0 p-[clamp(18px,1.5vw,28px)] max-[760px]:p-4">
+    <nexo-toolbar titulo="Contatos" subtitulo="Todos os contatos da carteira"
+      (novoCliente)="novaEmpresa()" (novoContato)="novoContato()" />
+
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="busca-contatos">
+        <nexo-icone matPrefix nome="busca" />
+        <input #campoBusca matInput aria-label="Buscar por nome ou e-mail" placeholder="Buscar por nome ou e-mail"
+          [value]="busca()" (input)="alterarBusca($event)" />
+      </mat-form-field>
+      <div class="flex items-center gap-2">
+        <button mat-stroked-button [matMenuTriggerFor]="menuStatus" aria-label="Filtrar por status">
+          <nexo-icone nome="filtro" /> Filtrar
+        </button>
+        <mat-menu #menuStatus="matMenu">
+          @for (item of statusDisponiveis; track item) {
+            <button mat-menu-item (click)="filtrarStatus(item)">{{ item === 'Todos' ? 'Todos os status' : item }}</button>
+          }
+        </mat-menu>
+        <button mat-stroked-button (click)="exportar()"><nexo-icone nome="baixar" /> Exportar</button>
+        <button mat-icon-button (click)="compacta.set(!compacta())" aria-label="Alternar densidade da tabela"
+          [attr.aria-pressed]="compacta()"><nexo-icone nome="lista" /></button>
+      </div>
+    </div>
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap gap-2" aria-label="Filtrar por categoria">
+        <button mat-stroked-button [class.ativo]="categoria() === 'Todos'" [attr.aria-pressed]="categoria() === 'Todos'"
+          (click)="filtrarCategoria('Todos')">Todos</button>
+        @for (item of categorias; track item) {
+          <button mat-stroked-button [class.ativo]="categoria() === item" [attr.aria-pressed]="categoria() === item"
+            (click)="filtrarCategoria(item)">{{ item }}</button>
+        }
+      </div>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="ordem">
+        <mat-label>Ordenar</mat-label>
+        <mat-select [value]="ordem()" (selectionChange)="ordenar($event.value)">
+          @for (item of ordens; track item) { <mat-option [value]="item">{{ item }}</mat-option> }
+        </mat-select>
+      </mat-form-field>
+    </div>
+    @if (status() !== 'Todos') {
+      <button mat-button (click)="filtrarStatus('Todos')">Status: {{ status() }} · Limpar</button>
+    }
+    <section class="tabela-container" aria-label="Carteira de contatos">
+      <div class="overflow-x-auto">
+        <table class="w-full" [class.compacta]="compacta()">
+          <thead>
+            <tr>
+              <th><mat-checkbox aria-label="Selecionar contatos da página" [checked]="todosMarcados()"
+                (change)="marcarPagina($event.checked)" /></th>
+              <th>Contato</th><th>Empresa</th><th>Categoria</th><th>Status</th><th>Último contato</th><th>Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (contato of exibidos(); track contato.id) {
+              <tr>
+                <td><mat-checkbox [aria-label]="'Selecionar ' + contato.nome" [checked]="selecionados().has(contato.id)"
+                  (change)="marcar(contato.id, $event.checked)" /></td>
+                <td>
+                  <div class="flex items-center gap-3">
+                    <span class="avatar" [attr.data-cor]="contato.id % 6">{{ sigla(contato.nome) }}</span>
+                    <div><strong>{{ contato.nome }}</strong><small>{{ contato.email }}</small></div>
+                  </div>
+                </td>
+                <td><strong>{{ contato.empresa }}</strong><small>{{ contato.segmento }}</small></td>
+                <td><span class="etiqueta" [attr.data-categoria]="contato.categoria"><nexo-icone nome="pessoa" /> {{ contato.categoria }}</span></td>
+                <td><span class="etiqueta" [attr.data-status]="contato.status"><i></i> {{ contato.status }}</span></td>
+                <td><span class="flex items-center gap-2 whitespace-nowrap">
+                  <nexo-icone [nome]="contato.canal === 'email' ? 'email' : 'conversa'" /> {{ contato.ultimoContato }}
+                </span></td>
+                <td>
+                  <div class="flex items-center">
+                    <button mat-icon-button [attr.aria-label]="'Ver ' + contato.nome" (click)="detalhes(contato)"><nexo-icone nome="olho" /></button>
+                    <a mat-icon-button [attr.href]="'mailto:' + contato.email" [attr.aria-label]="'Enviar e-mail para ' + contato.nome"><nexo-icone nome="email" /></a>
+                    <button mat-icon-button [attr.aria-label]="'Mais ações para ' + contato.nome" [matMenuTriggerFor]="menuContato"><nexo-icone nome="maisOpcoes" /></button>
+                    <mat-menu #menuContato="matMenu">
+                      <button mat-menu-item (click)="detalhes(contato)">Ver detalhes</button>
+                      <button mat-menu-item (click)="alternarStatus(contato)">{{ contato.status === 'Inativo' ? 'Reativar contato' : 'Desativar contato' }}</button>
+                    </mat-menu>
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr><td colspan="7" class="sem-resultados">Nenhum contato encontrado.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <footer class="flex flex-wrap items-center justify-between gap-3">
+        <span>{{ filtrados().length ? pagina() * tamanho + 1 : 0 }}–{{ Math.min((pagina() + 1) * tamanho, filtrados().length) }} de {{ filtrados().length }} contatos</span>
+        <nav class="flex flex-wrap items-center gap-1" aria-label="Páginas de contatos">
+          <button mat-icon-button aria-label="Página anterior" [disabled]="pagina() === 0" (click)="mudarPagina(pagina() - 1)"><nexo-icone nome="seta" class="rotacionar" /></button>
+          @for (item of paginasVisiveis(); track item; let i = $index) {
+            @if (i > 0 && item - paginasVisiveis()[i - 1] > 1) { <span>…</span> }
+            <button mat-button [class.ativo]="pagina() === item" [attr.aria-current]="pagina() === item ? 'page' : null"
+              (click)="mudarPagina(item)">{{ item + 1 }}</button>
+          }
+          <button mat-icon-button aria-label="Próxima página" [disabled]="pagina() + 1 >= paginas()" (click)="mudarPagina(pagina() + 1)"><nexo-icone nome="seta" /></button>
+        </nav>
+      </footer>
+    </section>
+  </main>
+</nexo-sidebar>

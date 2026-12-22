@@ -7,7 +7,7 @@ module.exports = withModuleFederationPlugin({
   name: 'contatos-mfe',
 
   exposes: {
-    './Rotas': './projects/contatos-mfe/src/aplicacao/aplicacao.rotas.ts',
+    './Rotas': './projects/contatos-mfe/src/app/app.rotas.ts',
   },
 
   shared: {
