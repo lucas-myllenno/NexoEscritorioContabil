@@ -1,0 +1,24 @@
+<h2 mat-dialog-title>{{ dados.titulo }}</h2>
+<mat-dialog-content>
+  @if (dados.modo === 'editar') {
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Texto da sugestão</mat-label>
+      <textarea matInput rows="7" [ngModel]="texto()" (ngModelChange)="texto.set($event)"></textarea>
+    </mat-form-field>
+  } @else {
+    <p>{{ dados.texto }}</p>
+    @if (dados.detalhes?.length) {
+      <ul class="grid gap-2 pl-5">
+        @for (item of dados.detalhes; track item) { <li>{{ item }}</li> }
+      </ul>
+    }
+  }
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>Fechar</button>
+  @if (dados.modo === 'editar') {
+    <button mat-flat-button [disabled]="!texto().trim()" (click)="salvar()">Salvar texto</button>
+  } @else if (dados.destino) {
+    <button mat-flat-button (click)="abrirDestino()">Abrir {{ dados.destino }}</button>
+  }
+</mat-dialog-actions>

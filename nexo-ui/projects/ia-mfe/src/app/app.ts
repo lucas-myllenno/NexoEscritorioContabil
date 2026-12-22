@@ -4,9 +4,9 @@ import { RouterOutlet } from '@angular/router';
 @Component({
   imports: [RouterOutlet],
   selector: 'nexo-raiz',
-  styleUrl: './aplicacao.scss',
-  templateUrl: './aplicacao.html',
+  styleUrl: './app.scss',
+  templateUrl: './app.html',
 })
-export class Aplicacao {
+export class App {
   protected readonly titulo = signal('ia-mfe');
 }

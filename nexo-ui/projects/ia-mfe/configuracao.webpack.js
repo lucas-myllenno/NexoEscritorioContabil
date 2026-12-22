@@ -7,7 +7,7 @@ module.exports = withModuleFederationPlugin({
   name: 'ia-mfe',
 
   exposes: {
-    './Rotas': './projects/ia-mfe/src/aplicacao/aplicacao.rotas.ts',
+    './Rotas': './projects/ia-mfe/src/app/app.rotas.ts',
   },
 
   shared: {
