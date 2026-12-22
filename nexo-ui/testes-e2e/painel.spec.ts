@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { criarEmpresasSimuladas } from '../projects/principal/src/app/painel/painel.dados';
+import { criarEmpresasSimuladas } from '../projects/painel-mfe/src/app/painel/painel.dados';
 
 const empresas = criarEmpresasSimuladas();
 
