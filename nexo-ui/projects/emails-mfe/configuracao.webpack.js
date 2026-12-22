@@ -7,7 +7,7 @@ module.exports = withModuleFederationPlugin({
   name: 'emails-mfe',
 
   exposes: {
-    './Rotas': './projects/emails-mfe/src/aplicacao/aplicacao.rotas.ts',
+    './Rotas': './projects/emails-mfe/src/app/app.rotas.ts',
   },
 
   shared: {

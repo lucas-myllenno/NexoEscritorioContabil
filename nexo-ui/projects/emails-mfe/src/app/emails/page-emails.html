@@ -1,0 +1,176 @@
+<nexo-sidebar [emailsNaoLidos]="naoLidos()" (buscar)="focarBusca()" (informacao)="informar($event)">
+  <main class="pagina-emails min-w-0 p-[clamp(18px,1.5vw,28px)] max-[760px]:p-4">
+    <p class="mb-2 text-sm text-emerald-800">E-mails</p>
+    <nexo-toolbar titulo="Caixa de entrada" subtitulo="Gerencie e responda às conversas com seus clientes." [acoesContextuais]="true">
+      <div acoesToolbar class="flex items-center gap-2">
+        <button mat-icon-button aria-label="Ajuda sobre e-mails" [matMenuTriggerFor]="menuAjuda"><nexo-icone nome="ajuda" /></button>
+        <mat-menu #menuAjuda="matMenu">
+          <div class="ajuda-menu">Selecione uma mensagem para responder, arquivar ou consultar seus detalhes.</div>
+        </mat-menu>
+        <button mat-flat-button class="novo-email" (click)="compor('novo')"><nexo-icone nome="mais" /> Novo e-mail</button>
+      </div>
+    </nexo-toolbar>
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap gap-2" aria-label="Filtros de e-mails">
+        @for (item of filtros; track item) {
+          <button mat-stroked-button [class.aba-ativa]="filtro() === item && pasta() === (item === 'Arquivados' ? 'arquivados' : 'entrada') && !favoritos()"
+            [attr.aria-pressed]="filtro() === item && pasta() === (item === 'Arquivados' ? 'arquivados' : 'entrada') && !favoritos()"
+            (click)="escolherFiltro(item)">
+            {{ item }} @if (item === 'Não lidos') { <span class="contagem">{{ naoLidos() }}</span> }
+          </button>
+        }
+      </div>
+      <div class="flex items-center gap-2">
+        <button mat-stroked-button [matMenuTriggerFor]="menuPastas"><nexo-icone nome="filtro" /> Filtrar</button>
+        <mat-menu #menuPastas="matMenu">
+          <button mat-menu-item (click)="escolherPasta('entrada')">Caixa de entrada</button>
+          <button mat-menu-item (click)="alternarFavoritos()">Favoritos</button>
+          <button mat-menu-item (click)="escolherPasta('enviados')">Enviados</button>
+          <button mat-menu-item (click)="escolherPasta('rascunhos')">Rascunhos</button>
+          <button mat-menu-item (click)="escolherPasta('adiados')">Adiados</button>
+          <button mat-menu-item (click)="escolherPasta('lixeira')">Lixeira</button>
+        </mat-menu>
+        <button mat-stroked-button aria-label="Alternar visualização" [attr.aria-pressed]="listaAmpliada()"
+          (click)="alternarVisualizacao()"><nexo-icone nome="grade" /></button>
+      </div>
+    </div>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="busca-email mb-4">
+      <nexo-icone matPrefix nome="busca" />
+      <input #campoBusca matInput aria-label="Buscar por e-mail, cliente ou assunto" placeholder="Buscar por e-mail, cliente ou assunto..."
+        [value]="busca()" (input)="alterarBusca($event)" />
+    </mat-form-field>
+    @if (pasta() !== 'entrada' && pasta() !== 'arquivados' || favoritos()) {
+      <p class="pasta-atual">{{ favoritos() ? 'Favoritos' : pasta() === 'enviados' ? 'Enviados' : pasta() === 'rascunhos' ? 'Rascunhos' : pasta() === 'adiados' ? 'Adiados' : 'Lixeira' }}</p>
+    }
+    <div class="area-email" [class.detalhe-aberto]="detalheAberto()" [class.lista-ampliada]="listaAmpliada()">
+      <section class="lista-email" aria-label="Lista de e-mails">
+        <header class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <mat-checkbox aria-label="Selecionar e-mails exibidos" [checked]="todosMarcados()"
+              (change)="marcarTodos($event.checked)" />
+            @if (marcados().size) {
+              <button mat-button (click)="arquivarMarcados()">Arquivar {{ marcados().size }}</button>
+            } @else { <span class="text-sm text-emerald-800">{{ naoLidos() }} não lidos</span> }
+          </div>
+          <button mat-button [matMenuTriggerFor]="menuOrdem">{{ ordem() === 'recentes' ? 'Mais recentes' : 'Mais antigos' }} <nexo-icone nome="baixo" /></button>
+          <mat-menu #menuOrdem="matMenu">
+            <button mat-menu-item (click)="ordenar('recentes')">Mais recentes</button>
+            <button mat-menu-item (click)="ordenar('antigos')">Mais antigos</button>
+          </mat-menu>
+        </header>
+        <div class="mensagens">
+          @for (email of exibidos(); track email.id) {
+            <article class="mensagem" [class.selecionada]="selecionado() === email.id">
+              <button class="abrir-mensagem" (click)="abrir(email)" [attr.aria-label]="'Abrir ' + email.assunto">
+                <span class="avatar" [attr.data-cor]="email.id % 6">{{ email.remetente.split(' ').slice(0, 2).join(' ').slice(0, 1) }}{{ email.remetente.split(' ')[1]?.charAt(0) }}</span>
+                <span class="dados-mensagem">
+                  <span class="linha-remetente"><strong>{{ email.remetente }}</strong><time>{{ email.data }}</time></span>
+                  <span class="assunto">{{ email.assunto }}</span>
+                  <span class="trecho">{{ email.corpo }}</span>
+                </span>
+              </button>
+              <div class="marcadores">
+                @if (email.etiquetas[0]; as etiqueta) { <span class="etiqueta" [attr.data-etiqueta]="etiqueta">{{ etiqueta }}</span> }
+                <span class="flex items-center gap-1">
+                  @if (!email.lido) { <i class="nao-lido" aria-label="Não lido"></i> }
+                  @if (email.anexo) { <nexo-icone nome="clipe" aria-label="Com anexo" /> }
+                  <button mat-icon-button class="favorito-lista" [attr.aria-label]="(email.favorito ? 'Remover favorito ' : 'Favoritar ') + email.assunto"
+                    [attr.aria-pressed]="email.favorito" (click)="alternarFavorito(email)"><nexo-icone nome="estrela" /></button>
+                </span>
+              </div>
+            </article>
+          } @empty { <p class="vazia">Nenhum e-mail encontrado.</p> }
+        </div>
+        @if (exibidos().length < filtrados().length) {
+          <button mat-button class="carregar" (click)="limite.set(limite() + 7)">Carregar mais e-mails <nexo-icone nome="seta" /></button>
+        }
+      </section>
+
+      <section class="leitura min-w-0" aria-label="Leitura de e-mail">
+        @if (atual(); as email) {
+          <button mat-button class="voltar-lista" (click)="detalheAberto.set(false)"><nexo-icone nome="seta" /> Voltar à lista</button>
+          <article class="cartao-leitura">
+            <div class="acoes-leitura flex flex-wrap items-center gap-1" aria-label="Ações do e-mail">
+              @if (email.pasta === 'entrada') {
+                <button mat-icon-button aria-label="Arquivar e-mail" (click)="moverAtual('arquivados')"><nexo-icone nome="arquivo" /></button>
+              } @else {
+                <button mat-icon-button aria-label="Mover para entrada" (click)="moverAtual('entrada')"><nexo-icone nome="email" /></button>
+              }
+              @if (email.pasta !== 'lixeira') {
+                <button mat-icon-button aria-label="Mover para lixeira" (click)="moverAtual('lixeira')"><nexo-icone nome="lixeira" /></button>
+              }
+              <button mat-icon-button aria-label="Etiquetar e-mail" [matMenuTriggerFor]="menuEtiquetas"><nexo-icone nome="etiqueta" /></button>
+              <mat-menu #menuEtiquetas="matMenu">
+                @for (etiqueta of etiquetas; track etiqueta) {
+                  <button mat-menu-item (click)="etiquetar(etiqueta)">{{ email.etiquetas.includes(etiqueta) ? '✓ ' : '' }}{{ etiqueta }}</button>
+                }
+              </mat-menu>
+              <button mat-icon-button aria-label="Adiar até amanhã" (click)="adiarAtual()"><nexo-icone nome="relogio" /></button>
+              <button mat-icon-button [attr.aria-label]="email.favorito ? 'Remover favorito' : 'Favoritar e-mail'"
+                [attr.aria-pressed]="email.favorito" (click)="alternarFavorito(email)"><nexo-icone nome="estrela" /></button>
+              <button mat-icon-button aria-label="Imprimir e-mail" (click)="imprimir()"><nexo-icone nome="imprimir" /></button>
+              <button mat-icon-button class="ml-auto" aria-label="Mais ações do e-mail" [matMenuTriggerFor]="menuAcoes"><nexo-icone nome="maisOpcoes" /></button>
+              <mat-menu #menuAcoes="matMenu">
+                <button mat-menu-item (click)="alternarLeitura()">{{ email.lido ? 'Marcar como não lido' : 'Marcar como lido' }}</button>
+                @if (email.pasta === 'rascunhos') { <button mat-menu-item (click)="compor('editar')">Editar rascunho</button> }
+              </mat-menu>
+            </div>
+            <div class="mensagem-completa">
+              <div class="flex flex-wrap gap-2">
+                @for (etiqueta of email.etiquetas; track etiqueta) { <span class="etiqueta" [attr.data-etiqueta]="etiqueta">{{ etiqueta }}</span> }
+              </div>
+              <h2 class="assunto-completo">{{ email.assunto }}</h2>
+              <div class="remetente-completo flex items-center gap-3">
+                <span class="avatar" [attr.data-cor]="email.id % 6">{{ email.remetente.charAt(0) }}{{ email.remetente.split(' ')[1]?.charAt(0) }}</span>
+                <div class="min-w-0 flex-1"><strong>{{ email.remetente }}</strong><small>{{ email.endereco }}</small></div>
+                <div class="destino"><small>{{ email.hoje && email.data !== 'Agora' ? 'Hoje, ' : '' }}{{ email.data }}</small><small>para {{ email.destinatario || 'financeiro@nexo.com.br' }}</small></div>
+                <button mat-icon-button aria-label="Expandir informações do remetente" [attr.aria-expanded]="cabecalhoExpandido()"
+                  (click)="cabecalhoExpandido.set(!cabecalhoExpandido())"><nexo-icone nome="expandir" /></button>
+              </div>
+              @if (cabecalhoExpandido()) {
+                <div class="cabecalho-extra">De: {{ email.endereco }}<br />Para: {{ email.destinatario || 'financeiro@nexo.com.br' }}</div>
+              }
+              <div class="corpo-email">{{ email.corpo }}</div>
+              <div class="assinatura-email">{{ email.assinatura }}</div>
+              @if (email.anexo; as anexo) {
+                <div class="anexo flex items-center gap-3">
+                  <nexo-icone nome="documento" class="text-red-600 text-2xl" />
+                  <div class="min-w-0 flex-1"><strong>{{ anexo.nome }}</strong><small>{{ anexo.tamanho }}</small></div>
+                  <button mat-icon-button aria-label="Baixar anexo" (click)="baixarAnexo(email)"><nexo-icone nome="baixar" /></button>
+                </div>
+              }
+            </div>
+            <footer class="rodape-acoes flex flex-wrap items-center gap-2">
+              @if (email.pasta === 'rascunhos') {
+                <button mat-flat-button (click)="compor('editar')">Editar rascunho</button>
+              } @else {
+                <button mat-flat-button (click)="compor('responder')"><nexo-icone nome="responder" /> Responder</button>
+                <button mat-stroked-button (click)="compor('encaminhar')"><nexo-icone nome="seta" /> Encaminhar</button>
+                <span class="flex-1"></span>
+                <button mat-button class="acao-ia" (click)="resumir()"><nexo-icone nome="brilho" /> Resumir com IA</button>
+                <button mat-button class="acao-ia" (click)="compor('sugestao')"><nexo-icone nome="brilho" /> Sugerir resposta</button>
+              }
+            </footer>
+          </article>
+          <div class="cartoes-ia grid grid-cols-2 gap-3">
+            @if (mostrarResumo()) {
+              <section class="resumo-email">
+                <h3><nexo-icone nome="brilho" /> Resumo com IA</h3>
+                <p>{{ resumo() }}</p>
+                @if (resumoExpandido()) { <p>Remetente: {{ email.endereco }} · Etiquetas: {{ email.etiquetas.join(', ') || 'Nenhuma' }}</p> }
+                <button mat-button (click)="resumoExpandido.set(!resumoExpandido())">{{ resumoExpandido() ? 'Ver menos' : 'Ver mais' }}</button>
+              </section>
+            }
+            @if (mostrarSugestao()) {
+              <section class="sugestao-email">
+                <h3>Sugestão de resposta</h3>
+                <p>“{{ sugestao() }}”</p>
+                <button mat-button (click)="compor('sugestao')">Usar sugestão <nexo-icone nome="seta" /></button>
+              </section>
+            }
+          </div>
+        } @else { <p class="vazia">Selecione um e-mail para ler.</p> }
+      </section>
+    </div>
+  </main>
+</nexo-sidebar>

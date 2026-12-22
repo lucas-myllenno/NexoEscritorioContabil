@@ -1,0 +1,14 @@
+<h2 mat-dialog-title>{{ dados.titulo }}</h2>
+<mat-dialog-content>
+  <form [formGroup]="formulario" id="formulario-email" (ngSubmit)="enviar()">
+    <mat-form-field appearance="outline"><mat-label>Para</mat-label><input matInput type="email" formControlName="destinatario" /></mat-form-field>
+    <mat-form-field appearance="outline"><mat-label>Assunto</mat-label><input matInput formControlName="assunto" /></mat-form-field>
+    <mat-form-field appearance="outline"><mat-label>Mensagem</mat-label><textarea matInput rows="9" formControlName="corpo"></textarea></mat-form-field>
+    <p class="text-sm">O envio é simulado nesta demonstração.</p>
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>Cancelar</button>
+  <button mat-stroked-button (click)="salvarRascunho()">Salvar rascunho</button>
+  <button mat-flat-button type="submit" form="formulario-email">Enviar</button>
+</mat-dialog-actions>

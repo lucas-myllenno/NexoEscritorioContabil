@@ -1,7 +1,7 @@
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter } from '@angular/router';
-import { rotas } from './aplicacao.rotas';
+import { rotas } from './app.rotas';
 
-export const configuracaoAplicacao: ApplicationConfig = {
+export const appConfig: ApplicationConfig = {
   providers: [provideBrowserGlobalErrorListeners(), provideRouter(rotas)],
 };
