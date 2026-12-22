@@ -1,0 +1,150 @@
+<nexo-sidebar (buscar)="focarBusca()" (informacao)="informar($event)">
+  <main class="min-w-0 p-[clamp(18px,1.5vw,28px)] max-[760px]:p-4">
+    <nexo-toolbar titulo="Documentos" subtitulo="Acompanhe e organize os documentos das suas empresas em um só lugar." [acoesContextuais]="true">
+      <div acoesToolbar class="flex items-center gap-2">
+        <button mat-icon-button aria-label="Ajuda sobre documentos" [matMenuTriggerFor]="menuAjuda"><nexo-icone nome="ajuda" /></button>
+        <mat-menu #menuAjuda="matMenu">
+          <div class="ajuda-menu">Use os filtros para localizar documentos e acompanhe os prazos no resumo do mês.</div>
+        </mat-menu>
+        <button mat-flat-button class="novo" (click)="abrir('novo')"><nexo-icone nome="mais" /> Novo documento</button>
+      </div>
+    </nexo-toolbar>
+
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="busca-documentos">
+        <nexo-icone matPrefix nome="busca" />
+        <input #campoBusca matInput aria-label="Buscar documento ou empresa" placeholder="Buscar documento ou empresa..."
+          [value]="busca()" (input)="alterarBusca($event)" />
+      </mat-form-field>
+      <div class="flex flex-wrap gap-2" aria-label="Status dos documentos">
+        @for (item of filtros; track item.valor) {
+          <button mat-stroked-button class="filtro-status" [class.ativo]="status() === item.valor"
+            [attr.aria-pressed]="status() === item.valor" [attr.title]="item.valor === 'Concluído' ? 'Concluídos no mês' : null"
+            (click)="filtrar(item.valor)">
+            {{ item.titulo }}
+            @if (item.valor !== 'Todos') { <span class="contador" [attr.data-status]="item.valor">{{ contar(item.valor) }}</span> }
+          </button>
+        }
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button mat-stroked-button [matMenuTriggerFor]="menuEmpresas"><nexo-icone nome="maleta" /> {{ empresa() === 'Todas' ? 'Todas as empresas' : empresa() }} <nexo-icone nome="baixo" /></button>
+        <mat-menu #menuEmpresas="matMenu">
+          <button mat-menu-item (click)="filtrarEmpresa('Todas')">Todas as empresas</button>
+          @for (item of empresas(); track item) { <button mat-menu-item (click)="filtrarEmpresa(item)">{{ item }}</button> }
+        </mat-menu>
+        <button mat-stroked-button [matMenuTriggerFor]="menuOrdem"><nexo-icone nome="calendario" /> Vencimento <nexo-icone nome="baixo" /></button>
+        <mat-menu #menuOrdem="matMenu">
+          <button mat-menu-item (click)="ordenar('vencimento')">Vencimento mais próximo</button>
+          <button mat-menu-item (click)="ordenar('nome')">Nome do documento</button>
+          <button mat-menu-item (click)="ordenar('recentes')">Ordem original</button>
+        </mat-menu>
+        <button mat-stroked-button [matMenuTriggerFor]="menuFiltro"><nexo-icone nome="filtro" /> Filtrar</button>
+        <mat-menu #menuFiltro="matMenu">
+          <button mat-menu-item (click)="filtrar('Em análise')">Em análise</button>
+          <button mat-menu-item (click)="filtrarTipo('Todos')">Todos os tipos</button>
+          @for (item of tipos; track item) { <button mat-menu-item (click)="filtrarTipo(item)">{{ item }}</button> }
+          <button mat-menu-item (click)="limpar()">Limpar filtros</button>
+        </mat-menu>
+      </div>
+    </div>
+    @if (tipo() !== 'Todos') {
+      <button mat-button (click)="filtrarTipo('Todos')">Tipo: {{ tipo() }} · Limpar</button>
+    }
+
+    <section aria-label="Documentos por tipo" class="mb-5 grid grid-cols-4 gap-3 max-[900px]:grid-cols-2">
+      @for (cartao of cartoes(); track cartao.tipo) {
+        <button class="cartao-tipo" [attr.data-tipo]="cartao.tipo" [class.selecionado]="tipo() === cartao.tipo"
+          [attr.aria-pressed]="tipo() === cartao.tipo" (click)="filtrarTipo(cartao.tipo)">
+          <span class="titulo-tipo flex items-center gap-3"><span class="icone-tipo"><nexo-icone [nome]="configuracao[cartao.tipo].icone" /></span>{{ cartao.tipo }}</span>
+          <strong>{{ cartao.total }}</strong>
+          <span class="flex items-center justify-between">{{ cartao.abertos }} pendentes <nexo-icone nome="seta" /></span>
+          <span class="barra"><i [style.width.%]="cartao.percentual"></i></span>
+        </button>
+      }
+    </section>
+
+    <div class="conteudo-documentos grid items-start gap-4">
+      <section class="tabela-documentos" aria-label="Lista de documentos">
+        <div class="overflow-x-auto">
+          <table class="w-full">
+            <thead><tr>
+              <th><button (click)="ordenar(ordem() === 'nome' ? 'recentes' : 'nome')">Documento <nexo-icone nome="baixo" /></button></th>
+              <th>Empresa</th><th>Responsável</th><th>Categoria</th><th>Vencimento</th><th>Status</th><th>Progresso</th><th aria-label="Ações"></th>
+            </tr></thead>
+            <tbody>
+              @for (doc of exibidos(); track doc.id) {
+                <tr>
+                  <td>
+                    <div class="flex items-center gap-2">
+                      <span class="icone-documento" [attr.data-tipo]="doc.tipo"><nexo-icone [nome]="configuracao[doc.tipo].icone" /></span>
+                      <div><button class="nome-documento" (click)="abrir('detalhes', doc)">{{ doc.nome }}</button>
+                        <small>{{ doc.nome.toLowerCase().endsWith('.xml') ? 'XML' : 'PDF' }} · {{ tamanhoArquivo(doc) }} KB</small></div>
+                    </div>
+                  </td>
+                  <td><span class="flex items-center gap-2"><span class="avatar-empresa" [attr.data-cor]="doc.id % 4">{{ doc.empresa.charAt(0) }}{{ doc.empresa.split(' ')[1]?.charAt(0) }}</span>{{ doc.empresa }}</span></td>
+                  <td><span class="flex items-center gap-2"><span class="avatar-responsavel">{{ doc.responsavel.charAt(0) }}{{ doc.responsavel.split(' ')[1]?.charAt(0) }}</span>{{ doc.responsavel }}</span></td>
+                  <td><span class="categoria" [attr.data-categoria]="doc.categoria">{{ doc.categoria }}</span></td>
+                  <td class="whitespace-nowrap">{{ formatarData(doc.vencimento) }}</td>
+                  <td><span class="status" [attr.data-status]="doc.status"><i></i>{{ doc.status }}</span></td>
+                  <td><span class="flex items-center gap-1.5 whitespace-nowrap">
+                    <span class="barra" [attr.data-status]="doc.status" role="progressbar" [attr.aria-valuenow]="doc.progresso" aria-valuemin="0" aria-valuemax="100"><i [style.width.%]="doc.progresso"></i></span>
+                    {{ doc.progresso }}%</span>
+                  </td>
+                  <td>
+                    <button mat-icon-button [attr.aria-label]="'Ações de ' + doc.nome" [matMenuTriggerFor]="menuDocumento"><nexo-icone nome="maisOpcoes" /></button>
+                    <mat-menu #menuDocumento="matMenu">
+                      <button mat-menu-item (click)="abrir('detalhes', doc)">Ver detalhes</button>
+                      <button mat-menu-item (click)="abrir('editar', doc)">Editar documento</button>
+                      <button mat-menu-item (click)="baixar(doc)">Baixar documento</button>
+                      @if (doc.status !== 'Concluído') { <button mat-menu-item (click)="concluir(doc)">Marcar como concluído</button> }
+                    </mat-menu>
+                  </td>
+                </tr>
+              } @empty { <tr><td colspan="8" class="p-6 text-center">Nenhum documento encontrado.</td></tr> }
+            </tbody>
+          </table>
+        </div>
+        <footer class="flex flex-wrap items-center justify-between gap-2">
+          <span>Mostrando {{ inicio() }} a {{ fim() }} de {{ filtrados().length }} documentos</span>
+          <nav class="flex items-center gap-1" aria-label="Páginas de documentos">
+            <button mat-icon-button aria-label="Página anterior" [disabled]="pagina() === 0" (click)="mudarPagina(pagina() - 1)"><nexo-icone nome="seta" class="anterior" /></button>
+            @for (item of paginas(); track item; let i = $index) {
+              @if (i > 0 && item - paginas()[i - 1] > 1) { <span>…</span> }
+              <button mat-button [class.pagina-ativa]="pagina() === item" [attr.aria-current]="pagina() === item ? 'page' : null"
+                (click)="mudarPagina(item)">{{ item + 1 }}</button>
+            }
+            <button mat-icon-button aria-label="Próxima página" [disabled]="pagina() + 1 >= totalPaginas()" (click)="mudarPagina(pagina() + 1)"><nexo-icone nome="seta" /></button>
+          </nav>
+        </footer>
+      </section>
+
+      <aside class="grid gap-4">
+        <mat-card appearance="outlined" class="resumo">
+          <h2 class="flex items-center gap-2"><nexo-icone nome="calendario" /> Resumo do mês</h2>
+          <div class="anel" [style.--percentual]="resumo().percentual + '%'"><strong>{{ resumo().percentual }}%</strong></div>
+          <p class="legenda">documentos concluídos</p>
+          <dl>
+            <div><dt><i class="concluido"></i>Concluídos</dt><dd>{{ resumo().concluidos }}</dd></div>
+            <div><dt><i class="pendente"></i>Pendentes</dt><dd>{{ resumo().pendentes }}</dd></div>
+            <div><dt><i class="vencendo"></i>Vencendo</dt><dd>{{ resumo().vencendo }}</dd></div>
+            <div><dt><i class="vencido"></i>Vencidos</dt><dd>{{ resumo().vencidos }}</dd></div>
+          </dl>
+        </mat-card>
+        <mat-card appearance="outlined" class="aviso-vencidos">
+          <div class="flex items-start gap-2">
+            <nexo-icone nome="alerta" />
+            <div><h2>{{ vencidos() }} documentos vencidos</h2><p>Regularize para evitar multas e pendências.</p>
+              <button mat-button (click)="limpar(); filtrar('Vencido')">Ver agora <nexo-icone nome="seta" /></button></div>
+          </div>
+        </mat-card>
+        <mat-card appearance="outlined" class="sugestao">
+          <div class="flex items-start gap-2">
+            <nexo-icone nome="brilho" />
+            <div><h2>Sugestão da IA</h2><p>Você tem {{ vencendo().length }} documentos vencendo nos próximos 7 dias.</p>
+              <button mat-stroked-button (click)="criarLembretes()">Criar lembretes</button></div>
+          </div>
+        </mat-card>
+      </aside>
+    </div>
+  </main>
+</nexo-sidebar>
