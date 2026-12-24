@@ -1,102 +1,163 @@
-<nexo-sidebar [totalContatos]="totalContatos()" (buscar)="focoBusca()" (informacao)="informar($event.titulo, $event.descricao)">
+<nexo-sidebar (buscar)="focoBusca()" (informacao)="informar($event.titulo, $event.descricao)"
+              [totalContatos]="totalContatos()">
   <main class="min-w-0 p-[clamp(18px,1.5vw,28px)] max-[760px]:p-4">
-    <nexo-toolbar titulo="Contatos" subtitulo="Todos os contatos da carteira"
-      (novoCliente)="novaEmpresa()" (novoContato)="novoContato()" />
+    <nexo-toolbar (novoCliente)="novaEmpresa()" (novoContato)="novoContato()"
+                  subtitulo="Todos os contatos da carteira" titulo="Contatos" />
 
     <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="busca-contatos">
+      <mat-form-field appearance="outline" class="busca-contatos" subscriptSizing="dynamic">
         <nexo-icone matPrefix nome="busca" />
-        <input #campoBusca matInput aria-label="Buscar por nome ou e-mail" placeholder="Buscar por nome ou e-mail"
-          [value]="busca()" (input)="alterarBusca($event)" />
+        <input #campoBusca (input)="alterarBusca($event)" [value]="busca()" aria-label="Buscar por nome ou e-mail"
+               matInput placeholder="Buscar por nome ou e-mail" />
       </mat-form-field>
       <div class="flex items-center gap-2">
-        <button mat-stroked-button [matMenuTriggerFor]="menuStatus" aria-label="Filtrar por status">
-          <nexo-icone nome="filtro" /> Filtrar
+        <button [matMenuTriggerFor]="menuStatus" aria-label="Filtrar por status" mat-stroked-button>
+          <nexo-icone nome="filtro" />
+          Filtrar
         </button>
         <mat-menu #menuStatus="matMenu">
           @for (item of statusDisponiveis; track item) {
-            <button mat-menu-item (click)="filtrarStatus(item)">{{ item === 'Todos' ? 'Todos os status' : item }}</button>
+            <button (click)="filtrarStatus(item)" mat-menu-item>{{ item === 'Todos' ? 'Todos os status' : item }}
+            </button>
           }
         </mat-menu>
-        <button mat-stroked-button (click)="exportar()"><nexo-icone nome="baixar" /> Exportar</button>
-        <button mat-icon-button (click)="compacta.set(!compacta())" aria-label="Alternar densidade da tabela"
-          [attr.aria-pressed]="compacta()"><nexo-icone nome="lista" /></button>
+        <button (click)="exportar()" mat-stroked-button>
+          <nexo-icone nome="baixar" />
+          Exportar
+        </button>
+        <button (click)="compacta.set(!compacta())" [attr.aria-pressed]="compacta()" aria-label="Alternar densidade da tabela"
+                mat-icon-button>
+          <nexo-icone nome="lista" />
+        </button>
       </div>
     </div>
     <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex flex-wrap gap-2" aria-label="Filtrar por categoria">
-        <button mat-stroked-button [class.ativo]="categoria() === 'Todos'" [attr.aria-pressed]="categoria() === 'Todos'"
-          (click)="filtrarCategoria('Todos')">Todos</button>
+      <div aria-label="Filtrar por categoria" class="flex flex-wrap gap-2">
+        <button (click)="filtrarCategoria('Todos')" [attr.aria-pressed]="categoria() === 'Todos'" [class.ativo]="categoria() === 'Todos'"
+                mat-stroked-button>Todos
+        </button>
         @for (item of categorias; track item) {
-          <button mat-stroked-button [class.ativo]="categoria() === item" [attr.aria-pressed]="categoria() === item"
-            (click)="filtrarCategoria(item)">{{ item }}</button>
+          <button (click)="filtrarCategoria(item)" [attr.aria-pressed]="categoria() === item" [class.ativo]="categoria() === item"
+                  mat-stroked-button>{{ item }}
+          </button>
         }
       </div>
-      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="ordem">
+      <mat-form-field appearance="outline" class="ordem" subscriptSizing="dynamic">
         <mat-label>Ordenar</mat-label>
-        <mat-select [value]="ordem()" (selectionChange)="ordenar($event.value)">
-          @for (item of ordens; track item) { <mat-option [value]="item">{{ item }}</mat-option> }
+        <mat-select (selectionChange)="ordenar($event.value)" [value]="ordem()">
+          @for (item of ordens; track item) {
+            <mat-option [value]="item">{{ item }}</mat-option>
+          }
         </mat-select>
       </mat-form-field>
     </div>
     @if (status() !== 'Todos') {
-      <button mat-button (click)="filtrarStatus('Todos')">Status: {{ status() }} · Limpar</button>
+      <button (click)="filtrarStatus('Todos')" mat-button>Status: {{ status() }} · Limpar</button>
     }
-    <section class="tabela-container" aria-label="Carteira de contatos">
+    <section aria-label="Carteira de contatos" class="tabela-container">
       <div class="overflow-x-auto">
-        <table class="w-full" [class.compacta]="compacta()">
-          <thead>
-            <tr>
-              <th><mat-checkbox aria-label="Selecionar contatos da página" [checked]="todosMarcados()"
-                (change)="marcarPagina($event.checked)" /></th>
-              <th>Contato</th><th>Empresa</th><th>Categoria</th><th>Status</th><th>Último contato</th><th>Ações</th>
+        <table [class.compacta]="compacta()" [dataSource]="exibidos()" aria-label="Carteira de contatos"
+               class="w-full" mat-table>
+          <ng-container matColumnDef="selecao">
+            <th *matHeaderCellDef mat-header-cell>
+              <mat-checkbox (change)="marcarPagina($event.checked)" [checked]="todosMarcados()"
+                            aria-label="Selecionar contatos da página" />
+            </th>
+            <td *matCellDef="let contato" mat-cell>
+              <mat-checkbox (change)="marcar(contato.id, $event.checked)" [aria-label]="'Selecionar ' + contato.nome"
+                            [checked]="selecionados().has(contato.id)" />
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="contato">
+            <th *matHeaderCellDef mat-header-cell>Contato</th>
+            <td *matCellDef="let contato" mat-cell>
+              <div class="flex items-center gap-3">
+                <span [attr.data-cor]="contato.id % 6" class="avatar">{{ sigla(contato.nome) }}</span>
+                <div><strong>{{ contato.nome }}</strong><small>{{ contato.email }}</small></div>
+              </div>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="empresa">
+            <th *matHeaderCellDef mat-header-cell>Empresa</th>
+            <td *matCellDef="let contato" mat-cell>
+              <strong>{{ contato.empresa }}</strong><small>{{ contato.segmento }}</small>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="categoria">
+            <th *matHeaderCellDef mat-header-cell>Categoria</th>
+            <td *matCellDef="let contato" mat-cell>
+              <span [attr.data-categoria]="contato.categoria" class="etiqueta"><nexo-icone nome="pessoa" />
+                {{ contato.categoria }}</span>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="status">
+            <th *matHeaderCellDef mat-header-cell>Status</th>
+            <td *matCellDef="let contato" mat-cell>
+              <span [attr.data-status]="contato.status" class="etiqueta"><i></i> {{ contato.status }}</span>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="ultimoContato">
+            <th *matHeaderCellDef mat-header-cell>Último contato</th>
+            <td *matCellDef="let contato" mat-cell>
+              <span class="flex items-center gap-2 whitespace-nowrap">
+                <nexo-icone [nome]="contato.canal === 'email' ? 'email' : 'conversa'" />
+                {{ contato.ultimoContato }}
+              </span>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="acoes">
+            <th *matHeaderCellDef mat-header-cell>Ações</th>
+            <td *matCellDef="let contato" mat-cell>
+              <div class="flex items-center">
+                <button (click)="detalhes(contato)" [attr.aria-label]="'Ver ' + contato.nome" mat-icon-button>
+                  <nexo-icone nome="olho" />
+                </button>
+                <a [attr.aria-label]="'Enviar e-mail para ' + contato.nome" [attr.href]="'mailto:' + contato.email"
+                   mat-icon-button>
+                  <nexo-icone nome="email" />
+                </a>
+                <button [attr.aria-label]="'Mais ações para ' + contato.nome" [matMenuTriggerFor]="menuContato"
+                        mat-icon-button>
+                  <nexo-icone nome="maisOpcoes" />
+                </button>
+                <mat-menu #menuContato="matMenu">
+                  <button (click)="detalhes(contato)" mat-menu-item>Ver detalhes</button>
+                  <button (click)="alternarStatus(contato)"
+                          mat-menu-item>{{ contato.status === 'Inativo' ? 'Reativar contato' : 'Desativar contato' }}
+                  </button>
+                </mat-menu>
+              </div>
+            </td>
+          </ng-container>
+          <tr *matHeaderRowDef="colunas" mat-header-row></tr>
+          <tr *matRowDef="let contato; columns: colunas" mat-row></tr>
+          <ng-template matNoDataRow>
+            <tr class="mat-row">
+              <td class="sem-resultados" colspan="7" mat-cell>Nenhum contato encontrado.</td>
             </tr>
-          </thead>
-          <tbody>
-            @for (contato of exibidos(); track contato.id) {
-              <tr>
-                <td><mat-checkbox [aria-label]="'Selecionar ' + contato.nome" [checked]="selecionados().has(contato.id)"
-                  (change)="marcar(contato.id, $event.checked)" /></td>
-                <td>
-                  <div class="flex items-center gap-3">
-                    <span class="avatar" [attr.data-cor]="contato.id % 6">{{ sigla(contato.nome) }}</span>
-                    <div><strong>{{ contato.nome }}</strong><small>{{ contato.email }}</small></div>
-                  </div>
-                </td>
-                <td><strong>{{ contato.empresa }}</strong><small>{{ contato.segmento }}</small></td>
-                <td><span class="etiqueta" [attr.data-categoria]="contato.categoria"><nexo-icone nome="pessoa" /> {{ contato.categoria }}</span></td>
-                <td><span class="etiqueta" [attr.data-status]="contato.status"><i></i> {{ contato.status }}</span></td>
-                <td><span class="flex items-center gap-2 whitespace-nowrap">
-                  <nexo-icone [nome]="contato.canal === 'email' ? 'email' : 'conversa'" /> {{ contato.ultimoContato }}
-                </span></td>
-                <td>
-                  <div class="flex items-center">
-                    <button mat-icon-button [attr.aria-label]="'Ver ' + contato.nome" (click)="detalhes(contato)"><nexo-icone nome="olho" /></button>
-                    <a mat-icon-button [attr.href]="'mailto:' + contato.email" [attr.aria-label]="'Enviar e-mail para ' + contato.nome"><nexo-icone nome="email" /></a>
-                    <button mat-icon-button [attr.aria-label]="'Mais ações para ' + contato.nome" [matMenuTriggerFor]="menuContato"><nexo-icone nome="maisOpcoes" /></button>
-                    <mat-menu #menuContato="matMenu">
-                      <button mat-menu-item (click)="detalhes(contato)">Ver detalhes</button>
-                      <button mat-menu-item (click)="alternarStatus(contato)">{{ contato.status === 'Inativo' ? 'Reativar contato' : 'Desativar contato' }}</button>
-                    </mat-menu>
-                  </div>
-                </td>
-              </tr>
-            } @empty {
-              <tr><td colspan="7" class="sem-resultados">Nenhum contato encontrado.</td></tr>
-            }
-          </tbody>
+          </ng-template>
         </table>
       </div>
       <footer class="flex flex-wrap items-center justify-between gap-3">
-        <span>{{ filtrados().length ? pagina() * tamanho + 1 : 0 }}–{{ Math.min((pagina() + 1) * tamanho, filtrados().length) }} de {{ filtrados().length }} contatos</span>
-        <nav class="flex flex-wrap items-center gap-1" aria-label="Páginas de contatos">
-          <button mat-icon-button aria-label="Página anterior" [disabled]="pagina() === 0" (click)="mudarPagina(pagina() - 1)"><nexo-icone nome="seta" class="rotacionar" /></button>
+        <span>{{ filtrados().length ? pagina() * tamanho + 1 : 0 }}
+          –{{ Math.min((pagina() + 1) * tamanho, filtrados().length) }} de {{ filtrados().length }} contatos</span>
+        <nav aria-label="Páginas de contatos" class="flex flex-wrap items-center gap-1">
+          <button (click)="mudarPagina(pagina() - 1)" [disabled]="pagina() === 0" aria-label="Página anterior"
+                  mat-icon-button>
+            <nexo-icone class="rotacionar" nome="seta" />
+          </button>
           @for (item of paginasVisiveis(); track item; let i = $index) {
-            @if (i > 0 && item - paginasVisiveis()[i - 1] > 1) { <span>…</span> }
-            <button mat-button [class.ativo]="pagina() === item" [attr.aria-current]="pagina() === item ? 'page' : null"
-              (click)="mudarPagina(item)">{{ item + 1 }}</button>
+            @if (i > 0 && item - paginasVisiveis()[i - 1] > 1) {
+              <span>…</span>
+            }
+            <button (click)="mudarPagina(item)" [attr.aria-current]="pagina() === item ? 'page' : null" [class.ativo]="pagina() === item"
+                    mat-button>{{ item + 1 }}
+            </button>
           }
-          <button mat-icon-button aria-label="Próxima página" [disabled]="pagina() + 1 >= paginas()" (click)="mudarPagina(pagina() + 1)"><nexo-icone nome="seta" /></button>
+          <button (click)="mudarPagina(pagina() + 1)" [disabled]="pagina() + 1 >= paginas()" aria-label="Próxima página"
+                  mat-icon-button>
+            <nexo-icone nome="seta" />
+          </button>
         </nav>
       </footer>
     </section>

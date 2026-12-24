@@ -19,6 +19,19 @@ html {
   box-sizing: border-box;
 }
 
+.mat-mdc-select-panel {
+  background-color: #fbfdfc !important;
+
+  .mat-mdc-option,
+  .mat-mdc-option .mdc-list-item__primary-text {
+    color: #193a30 !important;
+  }
+
+  .mat-mdc-option.mdc-list-item--selected {
+    background-color: #d4eddf;
+  }
+}
+
 html,
 body {
   margin: 0;
@@ -66,7 +79,14 @@ input:focus-visible {
   .pagina-emails .voltar-lista {
     display: none !important;
   }
-  .pagina-emails .area-email { display: block !important; }
-  .pagina-emails .leitura { display: block !important; }
-  .pagina-emails .cartao-leitura { border: 0 !important; box-shadow: none !important; }
+  .pagina-emails .area-email {
+    display: block !important;
+  }
+  .pagina-emails .leitura {
+    display: block !important;
+  }
+  .pagina-emails .cartao-leitura {
+    border: 0 !important;
+    box-shadow: none !important;
+  }
 }

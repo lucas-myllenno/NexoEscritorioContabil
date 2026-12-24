@@ -20,8 +20,8 @@ export interface DadosAcaoIa {
 })
 export class PageAcaoIa {
   readonly dados = inject<DadosAcaoIa>(MAT_DIALOG_DATA);
-  private readonly referencia = inject(MatDialogRef<PageAcaoIa>);
   readonly texto = signal(this.dados.texto);
+  private readonly referencia = inject(MatDialogRef<PageAcaoIa>);
 
   salvar() {
     if (this.texto().trim()) this.referencia.close(this.texto().trim());

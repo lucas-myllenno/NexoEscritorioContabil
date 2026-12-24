@@ -1,4 +1,4 @@
-<section class="resumo-ia relative overflow-hidden" aria-label="Resumo com IA">
+<section aria-label="Resumo com IA" class="resumo-ia relative overflow-hidden">
   <span class="brilho-ia grid size-[53px] place-items-center"><nexo-icone nome="brilho" /></span>
   <h2>Resumo com IA</h2>
   <small class="atualizacao">● Atualizado agora</small>
@@ -9,16 +9,16 @@
       <strong>Sugestão</strong>
       <p>{{ sugestao() }}</p>
     </div>
-    <button mat-flat-button (click)="criarLembrete.emit()">Criar lembrete</button>
+    <button (click)="criarLembrete.emit()" mat-flat-button>Criar lembrete</button>
   </div>
   <div class="proximas">
     <h3>Próximas ações</h3>
     <button
-      mat-button
       (click)="
         informar(
           'Documentos pendentes',
-          'Clínica Torres Odonto · Priorizar o envio do balancete de abril.')">
+          'Clínica Torres Odonto · Priorizar o envio do balancete de abril.')"
+      mat-button>
       <span class="flex w-full items-center gap-3 text-left">
         <nexo-icone nome="documento" />
         <span class="min-w-0 flex-1">Enviar documentos pendentes<small>Clínica Torres Odonto</small></span>
@@ -26,11 +26,11 @@
       </span>
     </button>
     <button
-      mat-button
       (click)="
         informar(
           'Campanha de e-mail',
-          'Lembrete de vencimento · Revisar a campanha antes de enviar.')">
+          'Lembrete de vencimento · Revisar a campanha antes de enviar.')"
+      mat-button>
       <span class="flex w-full items-center gap-3 text-left">
         <nexo-icone nome="email" />
         <span class="min-w-0 flex-1">Disparar campanha de e-mail<small>Lembrete de vencimento</small></span>
@@ -38,8 +38,8 @@
       </span>
     </button>
     <button
-      mat-button
-      (click)="informar('Agendar reunião', 'Vetor Logística Ltda · Reunião a agendar.')">
+      (click)="informar('Agendar reunião', 'Vetor Logística Ltda · Reunião a agendar.')"
+      mat-button>
       <span class="flex w-full items-center gap-3 text-left">
         <nexo-icone nome="calendario" />
         <span class="min-w-0 flex-1">Agendar reunião<small>Vetor Logística Ltda</small></span>
@@ -47,7 +47,7 @@
       </span>
     </button>
   </div>
-  <button mat-stroked-button class="gerar-resumo" (click)="gerarResumo.emit()">
+  <button (click)="gerarResumo.emit()" class="gerar-resumo" mat-stroked-button>
     <span class="inline-flex items-center justify-center gap-2">
       <nexo-icone nome="brilho" />
       Gerar novo resumo

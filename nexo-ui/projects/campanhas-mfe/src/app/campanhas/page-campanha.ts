@@ -5,7 +5,7 @@ import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/materia
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import { Campanha, categoriasCampanha, CategoriaCampanha, EventoEnvio } from './campanhas.dados';
+import { Campanha, CategoriaCampanha, categoriasCampanha, EventoEnvio } from './campanhas.dados';
 import { DadosNovaCampanha } from './campanhas.estado';
 
 export interface DadosPageCampanha {
@@ -18,18 +18,28 @@ export interface DadosPageCampanha {
 
 @Component({
   selector: 'nexo-page-campanha',
-  imports: [ReactiveFormsModule, MatButtonModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatSelectModule],
+  imports: [
+    ReactiveFormsModule,
+    MatButtonModule,
+    MatDialogModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+  ],
   templateUrl: './page-campanha.html',
   styles: ['form{display:grid;gap:8px;min-width:min(380px,75vw)}'],
 })
 export class PageCampanha {
   readonly dados = inject<DadosPageCampanha>(MAT_DIALOG_DATA);
+  readonly categorias = categoriasCampanha;
   private readonly referencia = inject(MatDialogRef<PageCampanha>);
   private readonly fabrica = inject(FormBuilder);
-  readonly categorias = categoriasCampanha;
   readonly formulario = this.fabrica.nonNullable.group({
     nome: ['', Validators.required],
-    categoria: this.fabrica.nonNullable.control<CategoriaCampanha>('Financeiro', Validators.required),
+    categoria: this.fabrica.nonNullable.control<CategoriaCampanha>(
+      'Financeiro',
+      Validators.required,
+    ),
     destinatarios: [200, [Validators.required, Validators.min(1)]],
     conteudo: ['', Validators.required],
   });
@@ -38,8 +48,10 @@ export class PageCampanha {
     if (this.dados.modo === 'editar' && this.dados.campanha) {
       const campanha = this.dados.campanha;
       this.formulario.patchValue({
-        nome: campanha.nome, categoria: campanha.categoria,
-        destinatarios: campanha.destinatarios || 200, conteudo: campanha.conteudo ?? '',
+        nome: campanha.nome,
+        categoria: campanha.categoria,
+        destinatarios: campanha.destinatarios || 200,
+        conteudo: campanha.conteudo ?? '',
       });
     }
   }

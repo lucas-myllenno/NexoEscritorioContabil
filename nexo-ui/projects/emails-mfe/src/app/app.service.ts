@@ -1,4 +1,12 @@
-import { Component, computed, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  ElementRef,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatDialog } from '@angular/material/dialog';
@@ -10,22 +18,34 @@ import { Sidebar } from '../../../core/sidebar/sidebar';
 import { Toolbar } from '../../../core/toolbar/toolbar';
 import { Icone } from '../../../shared/icone';
 import {
-  Email, etiquetasEmail, EtiquetaEmail, FiltroEmail, filtrarEmails, PastaEmail, resumirEmail, sugerirResposta,
+  Email,
+  EtiquetaEmail,
+  etiquetasEmail,
+  filtrarEmails,
+  FiltroEmail,
+  PastaEmail,
+  resumirEmail,
+  sugerirResposta,
 } from './emails/emails.dados';
 import { EstadoEmails } from './emails/emails.estado';
 import { DadosComposicao, PageComposicao, ResultadoComposicao } from './emails/page-composicao';
 
 @Component({
   selector: 'nexo-emails',
-  imports: [Sidebar, Toolbar, Icone, MatButtonModule, MatCheckboxModule, MatFormFieldModule, MatInputModule, MatMenuModule],
+  imports: [
+    Sidebar,
+    Toolbar,
+    Icone,
+    MatButtonModule,
+    MatCheckboxModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatMenuModule,
+  ],
   templateUrl: './emails/page-emails.html',
   styleUrl: './emails/page-emails.scss',
 })
 export class PaginaEmails {
-  private readonly estado = inject(EstadoEmails);
-  private readonly janela = inject(MatDialog);
-  private readonly aviso = inject(MatSnackBar);
-  private readonly campoBusca = viewChild<ElementRef<HTMLInputElement>>('campoBusca');
   readonly busca = signal('');
   readonly filtro = signal<FiltroEmail>('Todos');
   readonly pasta = signal<PastaEmail>('entrada');
@@ -40,18 +60,40 @@ export class PaginaEmails {
   readonly resumoExpandido = signal(false);
   readonly mostrarResumo = signal(true);
   readonly mostrarSugestao = signal(true);
-  readonly filtros: FiltroEmail[] = ['Todos', 'Não lidos', 'Dono', 'Financeiro', 'Hoje', 'Arquivados'];
+  readonly filtros: FiltroEmail[] = [
+    'Todos',
+    'Não lidos',
+    'Dono',
+    'Financeiro',
+    'Hoje',
+    'Arquivados',
+  ];
   readonly etiquetas = etiquetasEmail;
-  readonly emails = this.estado.emails;
-  readonly naoLidos = computed(() => this.emails().filter((e) => e.pasta === 'entrada' && !e.lido).length);
-  readonly filtrados = computed(() => filtrarEmails(
-    this.emails(), this.filtro(), this.pasta(), this.busca(), this.favoritos(), this.ordem(),
-  ));
+  readonly naoLidos = computed(
+    () => this.emails().filter((e) => e.pasta === 'entrada' && !e.lido).length,
+  );
+  readonly filtrados = computed(() =>
+    filtrarEmails(
+      this.emails(),
+      this.filtro(),
+      this.pasta(),
+      this.busca(),
+      this.favoritos(),
+      this.ordem(),
+    ),
+  );
   readonly exibidos = computed(() => this.filtrados().slice(0, this.limite()));
   readonly atual = computed(() => this.emails().find((e) => e.id === this.selecionado()));
-  readonly todosMarcados = computed(() => this.exibidos().length > 0 && this.exibidos().every((e) => this.marcados().has(e.id)));
-  readonly resumo = computed(() => this.atual() ? resumirEmail(this.atual()!) : '');
-  readonly sugestao = computed(() => this.atual() ? sugerirResposta(this.atual()!) : '');
+  readonly todosMarcados = computed(
+    () => this.exibidos().length > 0 && this.exibidos().every((e) => this.marcados().has(e.id)),
+  );
+  readonly resumo = computed(() => (this.atual() ? resumirEmail(this.atual()!) : ''));
+  readonly sugestao = computed(() => (this.atual() ? sugerirResposta(this.atual()!) : ''));
+  private readonly estado = inject(EstadoEmails);
+  readonly emails = this.estado.emails;
+  private readonly janela = inject(MatDialog);
+  private readonly aviso = inject(MatSnackBar);
+  private readonly campoBusca = viewChild<ElementRef<HTMLInputElement>>('campoBusca');
 
   constructor() {
     this.estado.devolverAdiados();
@@ -121,7 +163,8 @@ export class PaginaEmails {
   marcar(id: number, marcado: boolean) {
     this.marcados.update((atuais) => {
       const novos = new Set(atuais);
-      if (marcado) novos.add(id); else novos.delete(id);
+      if (marcado) novos.add(id);
+      else novos.delete(id);
       return novos;
     });
   }
@@ -135,7 +178,13 @@ export class PaginaEmails {
     if (!atual) return;
     this.estado.mover([atual.id], pasta);
     this.selecionarPrimeiro();
-    this.notificar(pasta === 'arquivados' ? 'E-mail arquivado.' : pasta === 'lixeira' ? 'E-mail movido para a lixeira.' : 'E-mail restaurado.');
+    this.notificar(
+      pasta === 'arquivados'
+        ? 'E-mail arquivado.'
+        : pasta === 'lixeira'
+          ? 'E-mail movido para a lixeira.'
+          : 'E-mail restaurado.',
+    );
   }
 
   arquivarMarcados() {
@@ -179,30 +228,27 @@ export class PaginaEmails {
     let dados: DadosComposicao = { titulo: 'Novo e-mail' };
     if (email && (tipo === 'responder' || tipo === 'sugestao')) {
       dados = {
-        titulo: 'Responder', destinatario: email.pasta === 'enviados' ? email.destinatario : email.endereco,
+        titulo: 'Responder',
+        destinatario: email.pasta === 'enviados' ? email.destinatario : email.endereco,
         assunto: /^re:/i.test(email.assunto) ? email.assunto : `Re: ${email.assunto}`,
         corpo: tipo === 'sugestao' ? sugerirResposta(email) : '',
       };
     } else if (email && tipo === 'encaminhar') {
       dados = {
-        titulo: 'Encaminhar', assunto: `Enc: ${email.assunto}`,
+        titulo: 'Encaminhar',
+        assunto: `Enc: ${email.assunto}`,
         corpo: `\n\n---------- Mensagem encaminhada ----------\nDe: ${email.endereco}\n\n${email.corpo}`,
       };
     } else if (email && tipo === 'editar') {
-      dados = { titulo: 'Editar rascunho', id: email.id, destinatario: email.destinatario, assunto: email.assunto, corpo: email.corpo };
+      dados = {
+        titulo: 'Editar rascunho',
+        id: email.id,
+        destinatario: email.destinatario,
+        assunto: email.assunto,
+        corpo: email.corpo,
+      };
     }
     this.abrirComposicao(dados, tipo === 'editar');
-  }
-
-  private abrirComposicao(dados: DadosComposicao, editar = false) {
-    this.janela.open<PageComposicao, DadosComposicao, ResultadoComposicao>(PageComposicao, {
-      data: dados, width: '540px', maxWidth: '95vw',
-    }).afterClosed().subscribe((resultado) => {
-      if (!resultado) return;
-      this.estado.compor(resultado.dados, resultado.destino, resultado.id);
-      this.notificar(resultado.destino === 'enviados' ? 'Envio simulado concluído.' : 'Rascunho salvo.');
-      if (editar) this.selecionarPrimeiro();
-    });
   }
 
   baixarAnexo(email: Email) {
@@ -228,6 +274,24 @@ export class PaginaEmails {
 
   informar(evento: { titulo: string; descricao: string }) {
     this.notificar(`${evento.titulo} · ${evento.descricao}`);
+  }
+
+  private abrirComposicao(dados: DadosComposicao, editar = false) {
+    this.janela
+      .open<PageComposicao, DadosComposicao, ResultadoComposicao>(PageComposicao, {
+        data: dados,
+        width: '540px',
+        maxWidth: '95vw',
+      })
+      .afterClosed()
+      .subscribe((resultado) => {
+        if (!resultado) return;
+        this.estado.compor(resultado.dados, resultado.destino, resultado.id);
+        this.notificar(
+          resultado.destino === 'enviados' ? 'Envio simulado concluído.' : 'Rascunho salvo.',
+        );
+        if (editar) this.selecionarPrimeiro();
+      });
   }
 
   private reiniciarLista() {

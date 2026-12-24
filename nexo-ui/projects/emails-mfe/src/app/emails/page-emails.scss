@@ -1,17 +1,56 @@
-:host { display: block; color: #183a30; }
-.novo-email { background: #078359; color: white; }
-.busca-email { display: block; width: min(100%, 400px); }
-.busca-email nexo-icone { margin: 0 10px 0 13px; color: #28594a; }
-button.aba-ativa:not(:disabled) { background: #096448; color: white; }
-.contagem { border-radius: 12px; padding: 2px 6px; margin-left: 4px; background: #d1ecd8; color: #17643f; font-size: 11px; }
-.ajuda-menu { padding: 14px 18px; max-width: 250px; font-size: 14px; }
-.pasta-atual { margin: 0 0 8px; font-size: 14px; font-weight: 600; }
+:host {
+  display: block;
+  color: #183a30;
+}
+
+.novo-email {
+  background: #078359;
+  color: white;
+}
+
+.busca-email {
+  display: block;
+  width: min(100%, 400px);
+}
+
+.busca-email nexo-icone {
+  margin: 0 10px 0 13px;
+  color: #28594a;
+}
+
+button.aba-ativa:not(:disabled) {
+  background: #096448;
+  color: white;
+}
+
+.contagem {
+  border-radius: 12px;
+  padding: 2px 6px;
+  margin-left: 4px;
+  background: #d1ecd8;
+  color: #17643f;
+  font-size: 11px;
+}
+
+.ajuda-menu {
+  padding: 14px 18px;
+  max-width: 250px;
+  font-size: 14px;
+}
+
+.pasta-atual {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
 .area-email {
   display: grid;
   grid-template-columns: minmax(275px, 0.85fr) minmax(0, 1.25fr);
   align-items: start;
   gap: clamp(12px, 1.2vw, 24px);
 }
+
 .lista-email, .cartao-leitura, .resumo-email, .sugestao-email {
   overflow: hidden;
   border: 1px solid #d1dfd7;
@@ -19,16 +58,23 @@ button.aba-ativa:not(:disabled) { background: #096448; color: white; }
   background: #fbfdfc;
   box-shadow: 0 2px 6px #123d2310;
 }
+
 .lista-email header, .acoes-leitura, .rodape-acoes {
   padding: 8px 12px;
   border-bottom: 1px solid #dce6e0;
 }
+
 .mensagem {
   position: relative;
   border-bottom: 1px solid #dce6e0;
   background: #fbfdfc;
 }
-.mensagem.selecionada { background: #e0f2e6; box-shadow: inset 4px 0 #0b9560; }
+
+.mensagem.selecionada {
+  background: #e0f2e6;
+  box-shadow: inset 4px 0 #0b9560;
+}
+
 .abrir-mensagem {
   display: flex;
   gap: 11px;
@@ -41,7 +87,11 @@ button.aba-ativa:not(:disabled) { background: #096448; color: white; }
   text-align: left;
   cursor: pointer;
 }
-.abrir-mensagem:hover { background: #dceee350; }
+
+.abrir-mensagem:hover {
+  background: #dceee350;
+}
+
 .avatar {
   display: grid;
   place-items: center;
@@ -54,68 +104,328 @@ button.aba-ativa:not(:disabled) { background: #096448; color: white; }
   font-weight: 650;
   font-size: 16px;
 }
-.avatar[data-cor="1"] { background: #bce5d9; color: #17695b; }
-.avatar[data-cor="2"] { background: #f5d9b8; color: #955515; }
-.avatar[data-cor="3"] { background: #e1d2f5; color: #6334a2; }
-.avatar[data-cor="4"] { background: #d0e2eb; color: #345a72; }
-.avatar[data-cor="5"] { background: #f2cbe2; color: #973773; }
-.dados-mensagem { display: block; min-width: 0; flex: 1; }
-.linha-remetente { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
-.linha-remetente strong, .assunto, .trecho { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.linha-remetente strong { font-size: 15px; }
-.linha-remetente time { flex-shrink: 0; color: #4d6559; font-size: 12px; }
-.assunto { margin-top: 5px; font-size: 14px; font-weight: 600; }
-.assunto { padding-right: 52px; }
-.trecho { margin-top: 4px; padding-right: 52px; font-size: 12px; color: #536a5e; }
-.marcadores { position: absolute; right: 8px; top: 39px; display: grid; justify-items: end; gap: 1px; }
-.etiqueta { display: inline-block; border-radius: 6px; padding: 4px 8px; background: #d1ecd8; color: #17643f; font-size: 12px; font-weight: 600; }
-.etiqueta[data-etiqueta="Financeiro"] { background: #dbefc5; color: #386b17; }
-.etiqueta[data-etiqueta="Advogado"] { background: #e7dafa; color: #603796; }
-.etiqueta[data-etiqueta="Contador"] { background: #fae8c6; color: #805b16; }
-.favorito-lista { width: 26px; height: 26px; padding: 0; }
-.favorito-lista nexo-icone { font-size: 13px; }
-.marcadores > span > nexo-icone { font-size: 13px; }
-.nao-lido { width: 8px; height: 8px; border-radius: 50%; background: #08a76c; }
-.carregar { display: block; width: 100%; padding: 8px; color: #086341; }
-.acoes-leitura { background: #f5faf6; }
-.acoes-leitura button { width: 40px; height: 40px; padding: 0; }
-.acoes-leitura nexo-icone { font-size: 16px; }
-.acoes-leitura button[aria-pressed="true"], .favorito-lista[aria-pressed="true"] { color: #b67a00; }
-.mensagem-completa { padding: clamp(16px, 1.5vw, 28px); }
-.assunto-completo { margin: 15px 0 12px; color: #073d2c; font-size: clamp(23px, 1.8vw, 35px); font-weight: 700; line-height: 1.2; }
-.remetente-completo { padding: 14px 0; border-top: 1px solid #dce6e0; border-bottom: 1px solid #dce6e0; }
-.remetente-completo .avatar { width: 48px; height: 48px; }
-.remetente-completo strong, .remetente-completo small, .anexo small { display: block; }
-.remetente-completo small, .anexo small { margin-top: 3px; font-size: 12px; color: #50675c; overflow-wrap: anywhere; }
-.destino { text-align: right; }
-.cabecalho-extra { margin-top: 10px; padding: 8px; background: #e9f2ec; font-size: 13px; }
-.corpo-email, .assinatura-email { white-space: pre-line; line-height: 1.6; font-size: 15px; overflow-wrap: anywhere; }
-.corpo-email { margin-top: 16px; }
-.assinatura-email { margin-top: 4px; font-weight: 600; color: #29483b; }
-.anexo { margin-top: 16px; padding: 10px 12px; border: 1px solid #c8dfd1; border-radius: 12px; background: #e4f2e9; }
-.anexo strong { overflow-wrap: anywhere; font-size: 14px; }
-.rodape-acoes { border-top: 1px solid #dce6e0; border-bottom: 0; padding: 12px; }
-.acao-ia { background: #d4efdf; color: #086341; }
-.cartoes-ia { margin-top: 14px; }
-.resumo-email, .sugestao-email { padding: 15px; }
-.resumo-email { background: #e0f2e6; border-color: #b9d9c5; }
-.cartoes-ia h3 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 17px; color: #07553a; font-weight: 700; }
-.cartoes-ia p { margin: 8px 0 0; font-size: 13px; line-height: 1.5; }
-.cartoes-ia button { margin-top: 5px; color: #086341; }
-.vazia { padding: 24px; color: #50675c; text-align: center; }
-.voltar-lista { display: none; }
-.area-email.lista-ampliada { display: block; }
-.lista-ampliada .leitura { display: none; }
-.lista-ampliada.detalhe-aberto .lista-email { display: none; }
-.lista-ampliada.detalhe-aberto .leitura, .lista-ampliada .voltar-lista { display: block; }
-@media (max-width: 1050px) {
-  .area-email { grid-template-columns: minmax(240px, 0.8fr) minmax(0, 1.2fr); }
-  .destino { display: none; }
-  .cartoes-ia { grid-template-columns: 1fr; }
+
+.avatar[data-cor="1"] {
+  background: #bce5d9;
+  color: #17695b;
 }
+
+.avatar[data-cor="2"] {
+  background: #f5d9b8;
+  color: #955515;
+}
+
+.avatar[data-cor="3"] {
+  background: #e1d2f5;
+  color: #6334a2;
+}
+
+.avatar[data-cor="4"] {
+  background: #d0e2eb;
+  color: #345a72;
+}
+
+.avatar[data-cor="5"] {
+  background: #f2cbe2;
+  color: #973773;
+}
+
+.dados-mensagem {
+  display: block;
+  min-width: 0;
+  flex: 1;
+}
+
+.linha-remetente {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.linha-remetente strong, .assunto, .trecho {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.linha-remetente strong {
+  font-size: 15px;
+}
+
+.linha-remetente time {
+  flex-shrink: 0;
+  color: #4d6559;
+  font-size: 12px;
+}
+
+.assunto {
+  margin-top: 5px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.assunto {
+  padding-right: 52px;
+}
+
+.trecho {
+  margin-top: 4px;
+  padding-right: 52px;
+  font-size: 12px;
+  color: #536a5e;
+}
+
+.marcadores {
+  position: absolute;
+  right: 8px;
+  top: 39px;
+  display: grid;
+  justify-items: end;
+  gap: 1px;
+}
+
+.etiqueta {
+  display: inline-block;
+  border-radius: 6px;
+  padding: 4px 8px;
+  background: #d1ecd8;
+  color: #17643f;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.etiqueta[data-etiqueta="Financeiro"] {
+  background: #dbefc5;
+  color: #386b17;
+}
+
+.etiqueta[data-etiqueta="Advogado"] {
+  background: #e7dafa;
+  color: #603796;
+}
+
+.etiqueta[data-etiqueta="Contador"] {
+  background: #fae8c6;
+  color: #805b16;
+}
+
+.favorito-lista {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+}
+
+.favorito-lista nexo-icone {
+  font-size: 13px;
+}
+
+.marcadores > span > nexo-icone {
+  font-size: 13px;
+}
+
+.nao-lido {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #08a76c;
+}
+
+.carregar {
+  display: block;
+  width: 100%;
+  padding: 8px;
+  color: #086341;
+}
+
+.acoes-leitura {
+  background: #f5faf6;
+}
+
+.acoes-leitura button {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+}
+
+.acoes-leitura nexo-icone {
+  font-size: 16px;
+}
+
+.acoes-leitura button[aria-pressed="true"], .favorito-lista[aria-pressed="true"] {
+  color: #b67a00;
+}
+
+.mensagem-completa {
+  padding: clamp(16px, 1.5vw, 28px);
+}
+
+.assunto-completo {
+  margin: 15px 0 12px;
+  color: #073d2c;
+  font-size: clamp(23px, 1.8vw, 35px);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.remetente-completo {
+  padding: 14px 0;
+  border-top: 1px solid #dce6e0;
+  border-bottom: 1px solid #dce6e0;
+}
+
+.remetente-completo .avatar {
+  width: 48px;
+  height: 48px;
+}
+
+.remetente-completo strong, .remetente-completo small, .anexo small {
+  display: block;
+}
+
+.remetente-completo small, .anexo small {
+  margin-top: 3px;
+  font-size: 12px;
+  color: #50675c;
+  overflow-wrap: anywhere;
+}
+
+.destino {
+  text-align: right;
+}
+
+.cabecalho-extra {
+  margin-top: 10px;
+  padding: 8px;
+  background: #e9f2ec;
+  font-size: 13px;
+}
+
+.corpo-email, .assinatura-email {
+  white-space: pre-line;
+  line-height: 1.6;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.corpo-email {
+  margin-top: 16px;
+}
+
+.assinatura-email {
+  margin-top: 4px;
+  font-weight: 600;
+  color: #29483b;
+}
+
+.anexo {
+  margin-top: 16px;
+  padding: 10px 12px;
+  border: 1px solid #c8dfd1;
+  border-radius: 12px;
+  background: #e4f2e9;
+}
+
+.anexo strong {
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+
+.rodape-acoes {
+  border-top: 1px solid #dce6e0;
+  border-bottom: 0;
+  padding: 12px;
+}
+
+.acao-ia {
+  background: #d4efdf;
+  color: #086341;
+}
+
+.cartoes-ia {
+  margin-top: 14px;
+}
+
+.resumo-email, .sugestao-email {
+  padding: 15px;
+}
+
+.resumo-email {
+  background: #e0f2e6;
+  border-color: #b9d9c5;
+}
+
+.cartoes-ia h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 17px;
+  color: #07553a;
+  font-weight: 700;
+}
+
+.cartoes-ia p {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.cartoes-ia button {
+  margin-top: 5px;
+  color: #086341;
+}
+
+.vazia {
+  padding: 24px;
+  color: #50675c;
+  text-align: center;
+}
+
+.voltar-lista {
+  display: none;
+}
+
+.area-email.lista-ampliada {
+  display: block;
+}
+
+.lista-ampliada .leitura {
+  display: none;
+}
+
+.lista-ampliada.detalhe-aberto .lista-email {
+  display: none;
+}
+
+.lista-ampliada.detalhe-aberto .leitura, .lista-ampliada .voltar-lista {
+  display: block;
+}
+
+@media (max-width: 1050px) {
+  .area-email {
+    grid-template-columns: minmax(240px, 0.8fr) minmax(0, 1.2fr);
+  }
+  .destino {
+    display: none;
+  }
+  .cartoes-ia {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 760px) {
-  .area-email { display: block; }
-  .leitura { display: none; }
-  .detalhe-aberto .lista-email { display: none; }
-  .detalhe-aberto .leitura, .voltar-lista { display: block; }
+  .area-email {
+    display: block;
+  }
+  .leitura {
+    display: none;
+  }
+  .detalhe-aberto .lista-email {
+    display: none;
+  }
+  .detalhe-aberto .leitura, .voltar-lista {
+    display: block;
+  }
 }

@@ -1,4 +1,8 @@
-:host { display: block; margin-bottom: 24px; }
+:host {
+  display: block;
+  margin-bottom: 24px;
+}
+
 mat-toolbar {
   height: auto;
   min-height: 0;
@@ -8,6 +12,7 @@ mat-toolbar {
   white-space: normal;
   font-family: inherit;
 }
+
 :host .mat-toolbar h1 {
   margin: 0;
   font-size: clamp(29px, 2.1vw, 40px);
@@ -16,6 +21,7 @@ mat-toolbar {
   line-height: 1.15;
   color: #093d2b;
 }
+
 :host .mat-toolbar p {
   margin: 6px 0 0;
   font-size: clamp(15px, 1vw, 18px);
@@ -24,9 +30,21 @@ mat-toolbar {
   letter-spacing: normal;
   color: #425e62;
 }
-.busca { width: clamp(185px, 17vw, 320px); }
-.busca nexo-icone { margin: 0 10px 0 13px; color: #28594a; }
-.sino { min-width: 48px; padding: 0 12px; }
+
+.busca {
+  width: clamp(185px, 17vw, 320px);
+}
+
+.busca nexo-icone {
+  margin: 0 10px 0 13px;
+  color: #28594a;
+}
+
+.sino {
+  min-width: 48px;
+  padding: 0 12px;
+}
+
 .sino i {
   position: absolute;
   width: 9px;
@@ -36,7 +54,24 @@ mat-toolbar {
   right: -7px;
   top: -4px;
 }
-.adicionar { background: #08734f; color: white; }
-.menu-notificacoes { padding: 12px 18px; max-width: 290px; }
-.menu-notificacoes p { margin-top: 10px; font-size: 14px; }
-:host .icone-titulo { color: #12a46a; font-size: 0.65em; vertical-align: middle; }
+
+.adicionar {
+  background: #08734f;
+  color: white;
+}
+
+.menu-notificacoes {
+  padding: 12px 18px;
+  max-width: 290px;
+}
+
+.menu-notificacoes p {
+  margin-top: 10px;
+  font-size: 14px;
+}
+
+:host .icone-titulo {
+  color: #12a46a;
+  font-size: 0.65em;
+  vertical-align: middle;
+}

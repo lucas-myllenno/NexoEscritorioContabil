@@ -17,15 +17,22 @@ export interface DadosContato {
 
 @Component({
   selector: 'nexo-page-contato',
-  imports: [ReactiveFormsModule, MatButtonModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatSelectModule],
+  imports: [
+    ReactiveFormsModule,
+    MatButtonModule,
+    MatDialogModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+  ],
   templateUrl: './page-contato.html',
   styles: ['form{display:grid;gap:8px;min-width:min(340px,70vw)}'],
 })
 export class PageContato {
   readonly dados = inject<DadosContato>(MAT_DIALOG_DATA);
+  readonly categorias = categorias;
   private readonly referencia = inject(MatDialogRef<PageContato>);
   private readonly fabrica = inject(FormBuilder);
-  readonly categorias = categorias;
   readonly formulario = this.fabrica.nonNullable.group({
     nome: ['', Validators.required],
     email: ['', [Validators.required, Validators.email]],

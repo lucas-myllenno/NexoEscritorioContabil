@@ -1,14 +1,20 @@
 <h2 mat-dialog-title>{{ dados.titulo }}</h2>
 <mat-dialog-content>
-  <form [formGroup]="formulario" id="formulario-email" (ngSubmit)="enviar()">
-    <mat-form-field appearance="outline"><mat-label>Para</mat-label><input matInput type="email" formControlName="destinatario" /></mat-form-field>
-    <mat-form-field appearance="outline"><mat-label>Assunto</mat-label><input matInput formControlName="assunto" /></mat-form-field>
-    <mat-form-field appearance="outline"><mat-label>Mensagem</mat-label><textarea matInput rows="9" formControlName="corpo"></textarea></mat-form-field>
+  <form (ngSubmit)="enviar()" [formGroup]="formulario" id="formulario-email">
+    <mat-form-field appearance="outline">
+      <mat-label>Para</mat-label>
+      <input formControlName="destinatario" matInput type="email" /></mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Assunto</mat-label>
+      <input formControlName="assunto" matInput /></mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Mensagem</mat-label>
+      <textarea formControlName="corpo" matInput rows="9"></textarea></mat-form-field>
     <p class="text-sm">O envio é simulado nesta demonstração.</p>
   </form>
 </mat-dialog-content>
 <mat-dialog-actions align="end">
   <button mat-button mat-dialog-close>Cancelar</button>
-  <button mat-stroked-button (click)="salvarRascunho()">Salvar rascunho</button>
-  <button mat-flat-button type="submit" form="formulario-email">Enviar</button>
+  <button (click)="salvarRascunho()" mat-stroked-button>Salvar rascunho</button>
+  <button form="formulario-email" mat-flat-button type="submit">Enviar</button>
 </mat-dialog-actions>

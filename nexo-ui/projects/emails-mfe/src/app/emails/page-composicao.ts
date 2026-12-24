@@ -19,7 +19,13 @@ export interface ResultadoComposicao {
 
 @Component({
   selector: 'nexo-page-composicao',
-  imports: [ReactiveFormsModule, MatButtonModule, MatDialogModule, MatFormFieldModule, MatInputModule],
+  imports: [
+    ReactiveFormsModule,
+    MatButtonModule,
+    MatDialogModule,
+    MatFormFieldModule,
+    MatInputModule,
+  ],
   templateUrl: './page-composicao.html',
   styles: ['form{display:grid;gap:8px;min-width:min(440px,75vw)}'],
 })
@@ -46,6 +52,10 @@ export class PageComposicao {
   }
 
   private fechar(destino: ResultadoComposicao['destino']) {
-    this.referencia.close({ dados: this.formulario.getRawValue(), destino, id: this.dados.id } satisfies ResultadoComposicao);
+    this.referencia.close({
+      dados: this.formulario.getRawValue(),
+      destino,
+      id: this.dados.id,
+    } satisfies ResultadoComposicao);
   }
 }

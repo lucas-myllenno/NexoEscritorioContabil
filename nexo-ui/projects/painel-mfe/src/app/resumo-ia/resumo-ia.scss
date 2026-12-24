@@ -17,9 +17,8 @@ h2 {
 .resumo-ia {
   border-radius: 19px;
   padding: clamp(18px, 1.6vw, 30px);
-  background:
-    radial-gradient(ellipse at 100% 0%, #278255 0, transparent 43%),
-    linear-gradient(160deg, #196b46, #004431 75%);
+  background: radial-gradient(ellipse at 100% 0%, #278255 0, transparent 43%),
+  linear-gradient(160deg, #196b46, #004431 75%);
   color: #f4fff8;
 }
 

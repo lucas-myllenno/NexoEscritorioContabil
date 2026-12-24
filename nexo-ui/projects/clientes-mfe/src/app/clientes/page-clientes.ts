@@ -27,9 +27,9 @@ export interface DadosPageClientes {
 })
 export class PageClientes {
   readonly dados = inject<DadosPageClientes>(MAT_DIALOG_DATA);
+  readonly categorias: CategoriaContato[] = ['Dono', 'Financeiro', 'Advogado', 'Contador'];
   private readonly referencia = inject(MatDialogRef<PageClientes>);
   private readonly fabrica = inject(FormBuilder);
-  readonly categorias: CategoriaContato[] = ['Dono', 'Financeiro', 'Advogado', 'Contador'];
   readonly formulario = this.fabrica.nonNullable.group({
     nome: ['', Validators.required],
     cnpj: ['', Validators.required],

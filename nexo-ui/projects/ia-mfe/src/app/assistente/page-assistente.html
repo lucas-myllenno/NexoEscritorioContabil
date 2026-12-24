@@ -1,38 +1,59 @@
 <nexo-sidebar (buscar)="focarBusca()" (informacao)="informar($event)">
   <main class="pagina-assistente">
-    <nexo-toolbar titulo="Assistente Nexo IA" iconeTitulo="brilho" subtitulo="Olá, Mariana! Posso ajudar a analisar seus clientes, documentos e campanhas." [acoesContextuais]="true">
+    <nexo-toolbar [acoesContextuais]="true" iconeTitulo="brilho"
+                  subtitulo="Olá, Mariana! Posso ajudar a analisar seus clientes, documentos e campanhas."
+                  titulo="Assistente Nexo IA">
       <div acoesToolbar class="flex items-center gap-2">
-        <button mat-icon-button aria-label="Conversas anteriores" [matMenuTriggerFor]="menuConversas"><nexo-icone nome="relogio" /></button>
+        <button [matMenuTriggerFor]="menuConversas" aria-label="Conversas anteriores" mat-icon-button>
+          <nexo-icone nome="relogio" />
+        </button>
         <mat-menu #menuConversas="matMenu">
           @for (conversa of conversas(); track conversa.id) {
-            <button mat-menu-item (click)="abrirConversa(conversa.id)">{{ conversa.titulo }}</button>
+            <button (click)="abrirConversa(conversa.id)" mat-menu-item>{{ conversa.titulo }}</button>
           }
         </mat-menu>
-        <button mat-icon-button aria-label="Ajuda do assistente" [matMenuTriggerFor]="menuAjuda"><nexo-icone nome="ajuda" /></button>
-        <mat-menu #menuAjuda="matMenu"><div class="ajuda-menu">Faça perguntas sobre clientes, documentos, e-mails e campanhas. As respostas usam dados simulados.</div></mat-menu>
-        <button mat-stroked-button (click)="novaConversa()"><nexo-icone nome="mais" /> Nova conversa</button>
+        <button [matMenuTriggerFor]="menuAjuda" aria-label="Ajuda do assistente" mat-icon-button>
+          <nexo-icone nome="ajuda" />
+        </button>
+        <mat-menu #menuAjuda="matMenu">
+          <div class="ajuda-menu">Faça perguntas sobre clientes, documentos, e-mails e campanhas. As respostas usam
+            dados simulados.
+          </div>
+        </mat-menu>
+        <button (click)="novaConversa()" mat-stroked-button>
+          <nexo-icone nome="mais" />
+          Nova conversa
+        </button>
       </div>
     </nexo-toolbar>
 
     <div class="area-assistente">
-      <section class="conversa" aria-label="Conversa com Nexo IA">
-        <div #historico class="historico" aria-live="polite">
+      <section aria-label="Conversa com Nexo IA" class="conversa">
+        <div #historico aria-live="polite" class="historico">
           @for (mensagem of mensagens(); track mensagem.id) {
             @if (mensagem.autor === 'usuario') {
               <article class="mensagem-usuario">
                 <div><p>{{ mensagem.texto }}</p>
-                  @if (mensagem.anexo) { <small><nexo-icone nome="clipe" /> {{ mensagem.anexo }}</small> }
+                  @if (mensagem.anexo) {
+                    <small>
+                      <nexo-icone nome="clipe" />
+                      {{ mensagem.anexo }}</small>
+                  }
                   <time>Mariana · {{ mensagem.id === 2 ? '10:24' : 'agora' }}</time>
                 </div>
                 <span class="avatar-usuario">MC</span>
               </article>
             } @else {
               <article class="mensagem-ia">
-                <span class="avatar-ia" aria-hidden="true">
-                  <svg viewBox="0 0 44 44"><path fill="currentColor" d="M3 13 12 5l9 7v12l-9-7v20L3 32z"/><path fill="currentColor" d="m12 5 9 1 13 12V7l8-5v28l-9 9-12-10V17l13 11v-3z"/></svg>
+                <span aria-hidden="true" class="avatar-ia">
+                  <svg viewBox="0 0 44 44"><path d="M3 13 12 5l9 7v12l-9-7v20L3 32z" fill="currentColor" /><path
+                    d="m12 5 9 1 13 12V7l8-5v28l-9 9-12-10V17l13 11v-3z" fill="currentColor" /></svg>
                 </span>
                 <div class="conteudo-ia">
-                  <header class="flex items-center gap-2"><strong>Nexo IA</strong><time>agora</time><nexo-icone nome="brilho" /></header>
+                  <header class="flex items-center gap-2"><strong>Nexo IA</strong>
+                    <time>agora</time>
+                    <nexo-icone nome="brilho" />
+                  </header>
                   <div class="balao-ia">
                     <p>{{ mensagem.texto }}</p>
                     @switch (mensagem.tipo) {
@@ -44,105 +65,181 @@
                         </div>
                         <p>Quer que eu priorize as pendências?</p>
                         <div class="acoes-balao flex flex-wrap gap-2">
-                          <button mat-flat-button (click)="enviar('Priorize o que é mais urgente e sugira uma resposta para o cliente mais crítico.')"><nexo-icone nome="verificar" /> Priorizar pendências</button>
-                          <button mat-stroked-button (click)="verClientes()">Ver clientes em atenção</button>
-                          <button mat-stroked-button (click)="enviar('Criar resumo da carteira')">Criar resumo</button>
+                          <button (click)="enviar('Priorize o que é mais urgente e sugira uma resposta para o cliente mais crítico.')"
+                                  mat-flat-button>
+                            <nexo-icone nome="verificar" />
+                            Priorizar pendências
+                          </button>
+                          <button (click)="verClientes()" mat-stroked-button>Ver clientes em atenção</button>
+                          <button (click)="enviar('Criar resumo da carteira')" mat-stroked-button>Criar resumo</button>
                         </div>
                       }
                       @case ('prioridades') {
                         <div class="prioridades">
                           @for (cliente of clientes.slice(0, 3); track cliente.nome; let i = $index) {
-                            <button class="linha-prioridade" (click)="detalheCliente(cliente)">
+                            <button (click)="detalheCliente(cliente)" class="linha-prioridade">
                               <i [attr.data-prioridade]="cliente.prioridade"></i><span>{{ i + 1 }}</span>
-                              <span class="min-w-0 flex-1"><strong>{{ cliente.nome }}</strong><small>{{ cliente.descricao }}</small></span>
-                              <span class="selo-prioridade" [attr.data-prioridade]="cliente.prioridade">{{ cliente.prioridade === 'Oportunidade' ? cliente.prioridade : cliente.prioridade + ' prioridade' }}</span>
+                              <span
+                                class="min-w-0 flex-1"><strong>{{ cliente.nome }}</strong><small>{{ cliente.descricao }}</small></span>
+                              <span [attr.data-prioridade]="cliente.prioridade"
+                                    class="selo-prioridade">{{ cliente.prioridade === 'Oportunidade' ? cliente.prioridade : cliente.prioridade + ' prioridade' }}</span>
                             </button>
                           }
                         </div>
                       }
                       @case ('campanha') {
-                        <div class="acoes-balao"><button mat-flat-button (click)="criarCampanha()"><nexo-icone nome="campanha" /> Preparar campanha</button></div>
+                        <div class="acoes-balao">
+                          <button (click)="criarCampanha()" mat-flat-button>
+                            <nexo-icone nome="campanha" />
+                            Preparar campanha
+                          </button>
+                        </div>
                       }
                     }
                     @if (mensagem.sugestao; as sugestao) {
                       <section class="sugestao">
-                        <h3 class="flex items-center gap-2"><nexo-icone nome="brilho" /> Sugestão de resposta</h3>
+                        <h3 class="flex items-center gap-2">
+                          <nexo-icone nome="brilho" />
+                          Sugestão de resposta
+                        </h3>
                         <p>“{{ sugestao }}”</p>
                         <div class="flex flex-wrap items-center gap-2">
-                          <button mat-flat-button (click)="usarSugestao(sugestao)"><nexo-icone nome="aviao" /> Usar sugestão</button>
-                          <button mat-stroked-button (click)="editarSugestao(mensagem)">Editar texto</button>
+                          <button (click)="usarSugestao(sugestao)" mat-flat-button>
+                            <nexo-icone nome="aviao" />
+                            Usar sugestão
+                          </button>
+                          <button (click)="editarSugestao(mensagem)" mat-stroked-button>Editar texto</button>
                           <span class="flex-1"></span>
-                          <button mat-icon-button aria-label="Copiar sugestão" (click)="copiar(sugestao)"><nexo-icone nome="copiar" /></button>
-                          <button mat-icon-button aria-label="Gerar nova sugestão" (click)="renovarSugestao(mensagem)"><nexo-icone nome="atualizar" /></button>
+                          <button (click)="copiar(sugestao)" aria-label="Copiar sugestão" mat-icon-button>
+                            <nexo-icone nome="copiar" />
+                          </button>
+                          <button (click)="renovarSugestao(mensagem)" aria-label="Gerar nova sugestão" mat-icon-button>
+                            <nexo-icone nome="atualizar" />
+                          </button>
                         </div>
                       </section>
                     }
                   </div>
                   <div class="avaliacao flex items-center gap-1">
-                    <button mat-icon-button aria-label="Copiar resposta" (click)="copiar(mensagem.texto + (mensagem.sugestao ? ' ' + mensagem.sugestao : ''))"><nexo-icone nome="copiar" /></button>
-                    <button mat-icon-button aria-label="Avaliar positivamente" [attr.aria-pressed]="mensagem.avaliacao === 'positiva'" (click)="avaliar(mensagem, 'positiva')"><nexo-icone nome="positivo" /></button>
-                    <button mat-icon-button aria-label="Avaliar negativamente" [attr.aria-pressed]="mensagem.avaliacao === 'negativa'" (click)="avaliar(mensagem, 'negativa')"><nexo-icone nome="negativo" /></button>
-                    <button mat-icon-button aria-label="Mais opções da resposta" [matMenuTriggerFor]="menuResposta"><nexo-icone nome="maisOpcoes" /></button>
-                    <mat-menu #menuResposta="matMenu"><button mat-menu-item (click)="copiar(mensagem.texto)">Copiar texto</button></mat-menu>
+                    <button (click)="copiar(mensagem.texto + (mensagem.sugestao ? ' ' + mensagem.sugestao : ''))" aria-label="Copiar resposta"
+                            mat-icon-button>
+                      <nexo-icone nome="copiar" />
+                    </button>
+                    <button (click)="avaliar(mensagem, 'positiva')" [attr.aria-pressed]="mensagem.avaliacao === 'positiva'"
+                            aria-label="Avaliar positivamente"
+                            mat-icon-button>
+                      <nexo-icone nome="positivo" />
+                    </button>
+                    <button (click)="avaliar(mensagem, 'negativa')" [attr.aria-pressed]="mensagem.avaliacao === 'negativa'"
+                            aria-label="Avaliar negativamente"
+                            mat-icon-button>
+                      <nexo-icone nome="negativo" />
+                    </button>
+                    <button [matMenuTriggerFor]="menuResposta" aria-label="Mais opções da resposta" mat-icon-button>
+                      <nexo-icone nome="maisOpcoes" />
+                    </button>
+                    <mat-menu #menuResposta="matMenu">
+                      <button (click)="copiar(mensagem.texto)" mat-menu-item>Copiar texto</button>
+                    </mat-menu>
                   </div>
                 </div>
               </article>
             }
           } @empty {
-            <div class="boas-vindas"><nexo-icone nome="brilho" /><h2>Como posso ajudar?</h2><p>Faça uma pergunta ou escolha uma das ações abaixo.</p></div>
+            <div class="boas-vindas">
+              <nexo-icone nome="brilho" />
+              <h2>Como posso ajudar?</h2>
+              <p>Faça uma pergunta ou escolha uma das ações abaixo.</p></div>
           }
         </div>
         <div class="entrada">
           <div class="atalhos flex flex-wrap gap-2">
             @for (atalho of atalhos; track atalho.titulo) {
-              <button mat-stroked-button (click)="enviar(atalho.titulo)"><nexo-icone [nome]="atalho.icone" /> {{ atalho.titulo }}</button>
+              <button (click)="enviar(atalho.titulo)" mat-stroked-button>
+                <nexo-icone [nome]="atalho.icone" />
+                {{ atalho.titulo }}
+              </button>
             }
           </div>
           <div class="compositor">
-            <textarea #campo matInput rows="1" aria-label="Pergunta para Nexo IA" placeholder="Pergunte sobre seus clientes, documentos ou campanhas..."
-              [ngModel]="pergunta()" (ngModelChange)="pergunta.set($event)" (keydown)="tecla($event)"></textarea>
+            <textarea #campo (keydown)="tecla($event)" (ngModelChange)="pergunta.set($event)" [ngModel]="pergunta()"
+                      aria-label="Pergunta para Nexo IA"
+                      matInput placeholder="Pergunte sobre seus clientes, documentos ou campanhas..."
+                      rows="1"></textarea>
             @if (arquivo(); as anexo) {
-              <div class="anexo-entrada flex items-center gap-2"><nexo-icone nome="clipe" /> {{ anexo.name }}
-                <button mat-icon-button aria-label="Remover anexo" (click)="arquivo.set(null)">×</button></div>
+              <div class="anexo-entrada flex items-center gap-2">
+                <nexo-icone nome="clipe" />
+                {{ anexo.name }}
+                <button (click)="arquivo.set(null)" aria-label="Remover anexo" mat-icon-button>×</button>
+              </div>
             }
             <div class="controles-entrada flex items-center justify-end gap-1">
-              <input #seletor type="file" accept=".pdf,.xml,.txt,.csv" class="hidden" (change)="anexar($event)" />
-              <button mat-icon-button aria-label="Anexar arquivo" (click)="escolherArquivo()"><nexo-icone nome="clipe" /></button>
-              <button mat-icon-button [attr.aria-label]="ouvindo() ? 'Parar entrada por voz' : 'Entrada por voz local'"
-                [attr.aria-pressed]="ouvindo()" (click)="iniciarVoz()"><nexo-icone nome="microfone" /></button>
-              <button mat-icon-button aria-label="Ações rápidas" [matMenuTriggerFor]="menuAtalhos"><nexo-icone nome="brilho" /></button>
+              <input #seletor (change)="anexar($event)" accept=".pdf,.xml,.txt,.csv" class="hidden" type="file" />
+              <button (click)="escolherArquivo()" aria-label="Anexar arquivo" mat-icon-button>
+                <nexo-icone nome="clipe" />
+              </button>
+              <button (click)="iniciarVoz()" [attr.aria-label]="ouvindo() ? 'Parar entrada por voz' : 'Entrada por voz local'"
+                      [attr.aria-pressed]="ouvindo()" mat-icon-button>
+                <nexo-icone nome="microfone" />
+              </button>
+              <button [matMenuTriggerFor]="menuAtalhos" aria-label="Ações rápidas" mat-icon-button>
+                <nexo-icone nome="brilho" />
+              </button>
               <mat-menu #menuAtalhos="matMenu">
-                @for (atalho of atalhos; track atalho.titulo) { <button mat-menu-item (click)="enviar(atalho.titulo)">{{ atalho.titulo }}</button> }
+                @for (atalho of atalhos; track atalho.titulo) {
+                  <button (click)="enviar(atalho.titulo)" mat-menu-item>{{ atalho.titulo }}</button>
+                }
               </mat-menu>
-              <button mat-mini-fab aria-label="Enviar pergunta" [disabled]="!pergunta().trim() && !arquivo()" (click)="enviar()"><nexo-icone nome="enviar" /></button>
+              <button (click)="enviar()" [disabled]="!pergunta().trim() && !arquivo()" aria-label="Enviar pergunta"
+                      mat-mini-fab>
+                <nexo-icone nome="enviar" />
+              </button>
             </div>
           </div>
-          <p class="aviso-ia flex items-center gap-1"><nexo-icone nome="escudo" /> A Nexo IA pode cometer erros. Verifique informações importantes.</p>
+          <p class="aviso-ia flex items-center gap-1">
+            <nexo-icone nome="escudo" />
+            A Nexo IA pode cometer erros. Verifique informações importantes.
+          </p>
         </div>
       </section>
 
-      <aside class="painel-lateral" aria-label="Informações da carteira">
+      <aside aria-label="Informações da carteira" class="painel-lateral">
         <mat-card appearance="outlined" class="cartao-lateral">
-          <header><h2>Clientes em atenção</h2><button mat-button (click)="verClientes()">Ver todos <nexo-icone nome="seta" /></button></header>
+          <header><h2>Clientes em atenção</h2>
+            <button (click)="verClientes()" mat-button>Ver todos
+              <nexo-icone nome="seta" />
+            </button>
+          </header>
           @for (cliente of clientes.slice(0, 3); track cliente.nome) {
-            <button class="linha-lateral" (click)="detalheCliente(cliente)">
-              <span class="sigla" [attr.data-prioridade]="cliente.prioridade">{{ cliente.sigla }}</span>
-              <span class="min-w-0 flex-1"><strong>{{ cliente.nome }}</strong><small>{{ cliente.descricao.split(' · ')[0] }}</small></span>
-              <span class="prazo" [attr.data-prioridade]="cliente.prioridade">{{ cliente.prazo }}</span>
+            <button (click)="detalheCliente(cliente)" class="linha-lateral">
+              <span [attr.data-prioridade]="cliente.prioridade" class="sigla">{{ cliente.sigla }}</span>
+              <span
+                class="min-w-0 flex-1"><strong>{{ cliente.nome }}</strong><small>{{ cliente.descricao.split(' · ')[0] }}</small></span>
+              <span [attr.data-prioridade]="cliente.prioridade" class="prazo">{{ cliente.prazo }}</span>
             </button>
           }
-          <button mat-button class="rodape-lateral" (click)="verClientes()">Ver clientes em atenção <nexo-icone nome="seta" /></button>
+          <button (click)="verClientes()" class="rodape-lateral" mat-button>Ver clientes em atenção
+            <nexo-icone nome="seta" />
+          </button>
         </mat-card>
         <mat-card appearance="outlined" class="cartao-lateral">
-          <header><h2>Documentos vencendo</h2><button mat-button (click)="verDocumentos()">Ver todos <nexo-icone nome="seta" /></button></header>
+          <header><h2>Documentos vencendo</h2>
+            <button (click)="verDocumentos()" mat-button>Ver todos
+              <nexo-icone nome="seta" />
+            </button>
+          </header>
           @for (doc of documentos.slice(0, 4); track doc.nome; let i = $index) {
-            <button class="linha-lateral" (click)="detalheDocumento(doc)">
-              <nexo-icone nome="documento" class="icone-doc" [attr.data-indice]="i" />
-              <span class="min-w-0 flex-1"><strong>{{ doc.nome }}</strong><small>{{ doc.empresa }} · {{ doc.prazo }}</small></span>
-              <span class="prazo-doc" [class.atrasado]="doc.vencido" [class.proximo]="i === 1">{{ doc.vencido ? 'Vencido' : 'Em ' + (i === 1 ? '3' : i === 2 ? '6' : '8') + ' dias' }}</span>
+            <button (click)="detalheDocumento(doc)" class="linha-lateral">
+              <nexo-icone [attr.data-indice]="i" class="icone-doc" nome="documento" />
+              <span class="min-w-0 flex-1"><strong>{{ doc.nome }}</strong><small>{{ doc.empresa }}
+                · {{ doc.prazo }}</small></span>
+              <span [class.atrasado]="doc.vencido" [class.proximo]="i === 1"
+                    class="prazo-doc">{{ doc.vencido ? 'Vencido' : 'Em ' + (i === 1 ? '3' : i === 2 ? '6' : '8') + ' dias' }}</span>
             </button>
           }
-          <button mat-button class="rodape-lateral" (click)="verDocumentos()">Ver documentos <nexo-icone nome="seta" /></button>
+          <button (click)="verDocumentos()" class="rodape-lateral" mat-button>Ver documentos
+            <nexo-icone nome="seta" />
+          </button>
         </mat-card>
         <mat-card class="produtividade">
           <nexo-icone nome="brilho" />
@@ -150,7 +247,9 @@
           <p>Você economizou 4h 32min esta semana com a Nexo IA.</p>
           <div class="flex items-center gap-2"><span class="barra-meta"><i></i></span><strong>68%</strong></div>
           <small>Meta semanal</small>
-          <button mat-stroked-button (click)="relatorio()">Ver relatório <nexo-icone nome="seta" /></button>
+          <button (click)="relatorio()" mat-stroked-button>Ver relatório
+            <nexo-icone nome="seta" />
+          </button>
         </mat-card>
       </aside>
     </div>

@@ -2,14 +2,14 @@
   display: block;
   color: #14283b;
 }
+
 .painel-marca {
   position: relative;
   overflow: hidden;
   color: #fff;
-  background:
-    radial-gradient(ellipse at 95% 52%, #007c60 0, transparent 42%),
-    radial-gradient(ellipse at 90% 100%, #00634d 0, transparent 43%),
-    linear-gradient(145deg, #00251f, #003e32 64%, #005440);
+  background: radial-gradient(ellipse at 95% 52%, #007c60 0, transparent 42%),
+  radial-gradient(ellipse at 90% 100%, #00634d 0, transparent 43%),
+  linear-gradient(145deg, #00251f, #003e32 64%, #005440);
 }
 
 .painel-marca::before {
@@ -22,11 +22,11 @@
   border: 1px solid #13bd8b66;
   border-radius: 48%;
   transform: rotate(31deg);
-  box-shadow:
-    0 0 65px #00bc7950,
-    0 180px 0 -1px #0bb38135;
+  box-shadow: 0 0 65px #00bc7950,
+  0 180px 0 -1px #0bb38135;
   pointer-events: none;
 }
+
 .marca {
   display: flex;
   align-items: center;
@@ -35,6 +35,7 @@
   font-weight: 750;
   letter-spacing: -2px;
 }
+
 .ponto-marca,
 .introducao h1 span {
   color: #2ce9ac;
@@ -279,9 +280,8 @@
   justify-content: center;
   position: relative;
   padding: 70px clamp(24px, 5vw, 90px) 110px;
-  background:
-    radial-gradient(ellipse at 100% 5%, #e8edf3 0, transparent 35%),
-    linear-gradient(145deg, #fff, #f4f7f8);
+  background: radial-gradient(ellipse at 100% 5%, #e8edf3 0, transparent 35%),
+  linear-gradient(145deg, #fff, #f4f7f8);
 }
 
 .conteudo-formulario {

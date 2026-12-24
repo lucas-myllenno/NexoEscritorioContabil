@@ -2,6 +2,7 @@
   display: block;
   color: #18362e;
 }
+
 .avatar-contato,
 .sigla {
   display: grid;
@@ -10,6 +11,7 @@
   border-radius: 50%;
   font-weight: 650;
 }
+
 h1,
 h2,
 h3,
@@ -29,6 +31,7 @@ h1 {
   color: #425e62;
   font-size: clamp(15px, 1vw, 18px);
 }
+
 .busca {
   width: clamp(185px, 17vw, 320px);
 }
@@ -74,6 +77,7 @@ a[mat-button] nexo-icone {
   margin-top: 10px;
   font-size: 14px;
 }
+
 mat-card {
   background: #fbfdfc;
   border-color: #d7e4dd;
@@ -136,6 +140,7 @@ h2 {
   color: #0b4834;
   letter-spacing: -0.025em;
 }
+
 .abas button {
   border-radius: 9px;
   padding: 0 13px;
@@ -147,7 +152,8 @@ h2 {
   color: white !important;
   --mat-text-button-label-text-color: white;
 }
-table {
+
+table.mat-mdc-table {
   width: 100%;
   min-width: 760px;
   background: transparent;
@@ -177,7 +183,8 @@ td.mat-mdc-cell {
   color: #243d37;
 }
 
-tr.mat-mdc-row {
+tr.mat-mdc-row,
+tr.mat-row {
   height: 70px;
 }
 
@@ -301,6 +308,7 @@ tr.mat-mdc-row {
 .trilho i.baixo {
   background: #e99a25;
 }
+
 mat-paginator {
   background: transparent;
 }

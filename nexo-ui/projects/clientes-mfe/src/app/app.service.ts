@@ -46,20 +46,12 @@ import { DadosPageClientes, PageClientes } from './clientes/page-clientes';
   styleUrl: './clientes/clientes.scss',
 })
 export class AppService {
-  private readonly janela = inject(MatDialog);
-  private readonly aviso = inject(MatSnackBar);
-  private readonly router = inject(Router);
-  private readonly rota = inject(ActivatedRoute);
-  private readonly campoBusca = viewChild<ElementRef<HTMLInputElement>>('campoBusca');
-  private readonly estado = inject(EstadoClientes);
-  readonly clientes = this.estado.clientes;
   readonly busca = signal('');
   readonly status = signal<StatusCliente | 'Todos'>('Todos');
   readonly segmento = signal('Todos');
   readonly pagina = signal(0);
   readonly selecionado = signal(1);
   readonly crescente = signal<boolean | null>(null);
-  readonly notificacoes = this.estado.notificacoes;
   readonly statusDisponiveis = statusDisponiveis;
   readonly percentual = percentualDocumentos;
   readonly tamanhoPagina = 6;
@@ -83,19 +75,21 @@ export class AppService {
   readonly paginas = computed(() =>
     Array.from({ length: Math.ceil(this.filtrados().length / this.tamanhoPagina) }, (_, i) => i),
   );
+  readonly clienteAtual = computed(() => this.clientes().find((c) => c.id === this.selecionado()));
+  private readonly janela = inject(MatDialog);
+  private readonly aviso = inject(MatSnackBar);
+  private readonly router = inject(Router);
+  private readonly rota = inject(ActivatedRoute);
+  private readonly campoBusca = viewChild<ElementRef<HTMLInputElement>>('campoBusca');
+  private readonly estado = inject(EstadoClientes);
+  readonly clientes = this.estado.clientes;
+  readonly notificacoes = this.estado.notificacoes;
 
   ngOnInit() {
     if (this.rota.snapshot.queryParamMap.get('novo') === '1') {
       this.abrirJanela('empresa');
       this.router.navigate([], { relativeTo: this.rota, queryParams: {}, replaceUrl: true });
     }
-  }
-  readonly clienteAtual = computed(() => this.clientes().find((c) => c.id === this.selecionado()));
-
-  private ajustarSelecao() {
-    const visiveis = this.exibidos();
-    if (!visiveis.some((c) => c.id === this.selecionado()))
-      this.selecionado.set(visiveis[0]?.id ?? 0);
   }
 
   contar(status: StatusCliente | 'Todos') {
@@ -250,5 +244,11 @@ export class AppService {
 
   navegar(destino: string) {
     this.router.navigate(['/', destino]);
+  }
+
+  private ajustarSelecao() {
+    const visiveis = this.exibidos();
+    if (!visiveis.some((c) => c.id === this.selecionado()))
+      this.selecionado.set(visiveis[0]?.id ?? 0);
   }
 }

@@ -1,26 +1,59 @@
-<h2 mat-dialog-title>{{ dados.modo === 'novo' ? 'Novo documento' : editando() ? 'Editar documento' : 'Detalhes do documento' }}</h2>
+<h2
+  mat-dialog-title>{{ dados.modo === 'novo' ? 'Novo documento' : editando() ? 'Editar documento' : 'Detalhes do documento' }}</h2>
 <mat-dialog-content>
   @if (editando()) {
-    <form [formGroup]="formulario" id="formulario-documento" (ngSubmit)="salvar()">
-      <mat-form-field appearance="outline"><mat-label>Nome do documento</mat-label><input matInput formControlName="nome" /></mat-form-field>
-      <label class="mb-2 text-sm">Arquivo PDF ou XML <input type="file" accept=".pdf,.xml" (change)="selecionarArquivo($event)" /></label>
-      <mat-form-field appearance="outline"><mat-label>Tipo</mat-label><mat-select formControlName="tipo">
-        @for (tipo of tipos; track tipo) { <mat-option [value]="tipo">{{ tipo }}</mat-option> }
-      </mat-select></mat-form-field>
-      <mat-form-field appearance="outline"><mat-label>Empresa</mat-label><mat-select formControlName="empresa">
-        @for (empresa of dados.empresas; track empresa) { <mat-option [value]="empresa">{{ empresa }}</mat-option> }
-      </mat-select></mat-form-field>
-      <mat-form-field appearance="outline"><mat-label>Responsável</mat-label><mat-select formControlName="responsavel">
-        @for (responsavel of dados.responsaveis; track responsavel) { <mat-option [value]="responsavel">{{ responsavel }}</mat-option> }
-      </mat-select></mat-form-field>
-      <mat-form-field appearance="outline"><mat-label>Categoria</mat-label><mat-select formControlName="categoria">
-        @for (categoria of categorias; track categoria) { <mat-option [value]="categoria">{{ categoria }}</mat-option> }
-      </mat-select></mat-form-field>
-      <mat-form-field appearance="outline"><mat-label>Vencimento</mat-label><input matInput type="date" formControlName="vencimento" /></mat-form-field>
-      <mat-form-field appearance="outline"><mat-label>Status</mat-label><mat-select formControlName="status">
-        @for (status of statuses; track status) { <mat-option [value]="status">{{ status }}</mat-option> }
-      </mat-select></mat-form-field>
-      <mat-form-field appearance="outline"><mat-label>Progresso (%)</mat-label><input matInput type="number" formControlName="progresso" /></mat-form-field>
+    <form (ngSubmit)="salvar()" [formGroup]="formulario" id="formulario-documento">
+      <mat-form-field appearance="outline">
+        <mat-label>Nome do documento</mat-label>
+        <input formControlName="nome" matInput /></mat-form-field>
+      <label class="mb-2 text-sm">Arquivo PDF ou XML <input (change)="selecionarArquivo($event)" accept=".pdf,.xml"
+                                                            type="file" /></label>
+      <mat-form-field appearance="outline">
+        <mat-label>Tipo</mat-label>
+        <mat-select formControlName="tipo">
+          @for (tipo of tipos; track tipo) {
+            <mat-option [value]="tipo">{{ tipo }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Empresa</mat-label>
+        <mat-select formControlName="empresa">
+          @for (empresa of dados.empresas; track empresa) {
+            <mat-option [value]="empresa">{{ empresa }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Responsável</mat-label>
+        <mat-select formControlName="responsavel">
+          @for (responsavel of dados.responsaveis; track responsavel) {
+            <mat-option [value]="responsavel">{{ responsavel }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Categoria</mat-label>
+        <mat-select formControlName="categoria">
+          @for (categoria of categorias; track categoria) {
+            <mat-option [value]="categoria">{{ categoria }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Vencimento</mat-label>
+        <input formControlName="vencimento" matInput type="date" /></mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Status</mat-label>
+        <mat-select formControlName="status">
+          @for (status of statuses; track status) {
+            <mat-option [value]="status">{{ status }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Progresso (%)</mat-label>
+        <input formControlName="progresso" matInput type="number" /></mat-form-field>
     </form>
   } @else if (dados.documento; as doc) {
     <div class="grid gap-2">
@@ -32,6 +65,9 @@
 </mat-dialog-content>
 <mat-dialog-actions align="end">
   <button mat-button mat-dialog-close>{{ editando() ? 'Cancelar' : 'Fechar' }}</button>
-  @if (editando()) { <button mat-flat-button type="submit" form="formulario-documento">Salvar documento</button> }
-  @else { <button mat-flat-button (click)="editando.set(true)">Editar documento</button> }
+  @if (editando()) {
+    <button form="formulario-documento" mat-flat-button type="submit">Salvar documento</button>
+  } @else {
+    <button (click)="editando.set(true)" mat-flat-button>Editar documento</button>
+  }
 </mat-dialog-actions>

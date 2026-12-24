@@ -41,12 +41,12 @@ export interface InformacaoNavegacao {
 export class Sidebar {
   readonly totalContatos = input<number>();
   readonly emailsNaoLidos = input(12);
-  private readonly tamanhos = inject(BreakpointObserver);
   readonly movel = signal(false);
   readonly navegacao = navegacao;
   readonly menuAberto = signal(false);
   readonly buscar = output();
   readonly informacao = output<InformacaoNavegacao>();
+  private readonly tamanhos = inject(BreakpointObserver);
 
   constructor() {
     const inscricao = this.tamanhos.observe('(max-width: 760px)').subscribe((estado) => {

@@ -5,10 +5,21 @@ import { MatInputModule } from '@angular/material/input';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { Icone, NomeIcone } from '../../shared/icone';
+import { MatIcon } from '@angular/material/icon';
+import { MatBadge } from '@angular/material/badge';
 
 @Component({
   selector: 'nexo-toolbar',
-  imports: [MatToolbarModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatMenuModule, Icone],
+  imports: [
+    MatToolbarModule,
+    MatButtonModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatMenuModule,
+    Icone,
+    MatIcon,
+    MatBadge,
+  ],
   templateUrl: './toolbar.html',
   styleUrl: './toolbar.scss',
 })

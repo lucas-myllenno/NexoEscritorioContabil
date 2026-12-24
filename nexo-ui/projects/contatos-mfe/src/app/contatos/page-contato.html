@@ -1,30 +1,45 @@
-<h2 mat-dialog-title>{{ dados.modo === 'novo' ? 'Adicionar contato' : dados.modo === 'detalhes' ? dados.contato?.nome : dados.titulo }}</h2>
+<h2
+  mat-dialog-title>{{ dados.modo === 'novo' ? 'Adicionar contato' : dados.modo === 'detalhes' ? dados.contato?.nome : dados.titulo }}</h2>
 <mat-dialog-content>
   @if (dados.modo === 'novo') {
-    <form [formGroup]="formulario" (ngSubmit)="salvar()" id="formulario-contato">
-      <mat-form-field appearance="outline"><mat-label>Nome</mat-label><input matInput formControlName="nome" /></mat-form-field>
-      <mat-form-field appearance="outline"><mat-label>E-mail</mat-label><input matInput type="email" formControlName="email" /></mat-form-field>
+    <form (ngSubmit)="salvar()" [formGroup]="formulario" id="formulario-contato">
+      <mat-form-field appearance="outline">
+        <mat-label>Nome</mat-label>
+        <input formControlName="nome" matInput /></mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>E-mail</mat-label>
+        <input formControlName="email" matInput type="email" /></mat-form-field>
       <mat-form-field appearance="outline">
         <mat-label>Empresa</mat-label>
         <mat-select formControlName="empresa">
-          @for (empresa of dados.empresas; track empresa) { <mat-option [value]="empresa">{{ empresa }}</mat-option> }
+          @for (empresa of dados.empresas; track empresa) {
+            <mat-option [value]="empresa">{{ empresa }}</mat-option>
+          }
         </mat-select>
       </mat-form-field>
       <mat-form-field appearance="outline">
         <mat-label>Categoria</mat-label>
         <mat-select formControlName="categoria">
-          @for (categoria of categorias; track categoria) { <mat-option [value]="categoria">{{ categoria }}</mat-option> }
+          @for (categoria of categorias; track categoria) {
+            <mat-option [value]="categoria">{{ categoria }}</mat-option>
+          }
         </mat-select>
       </mat-form-field>
     </form>
   } @else if (dados.modo === 'detalhes' && dados.contato; as contato) {
     <div class="grid gap-2">
-      <p>{{ contato.email }}</p><p>{{ contato.empresa }} · {{ contato.segmento }}</p>
-      <p>{{ contato.categoria }} · {{ contato.status }}</p><p>Último contato · {{ contato.ultimoContato }}</p>
+      <p>{{ contato.email }}</p>
+      <p>{{ contato.empresa }} · {{ contato.segmento }}</p>
+      <p>{{ contato.categoria }} · {{ contato.status }}</p>
+      <p>Último contato · {{ contato.ultimoContato }}</p>
     </div>
-  } @else { <p>{{ dados.descricao }}</p> }
+  } @else {
+    <p>{{ dados.descricao }}</p>
+  }
 </mat-dialog-content>
 <mat-dialog-actions align="end">
   <button mat-button mat-dialog-close>{{ dados.modo === 'novo' ? 'Cancelar' : 'Fechar' }}</button>
-  @if (dados.modo === 'novo') { <button mat-flat-button type="submit" form="formulario-contato">Salvar contato</button> }
+  @if (dados.modo === 'novo') {
+    <button form="formulario-contato" mat-flat-button type="submit">Salvar contato</button>
+  }
 </mat-dialog-actions>

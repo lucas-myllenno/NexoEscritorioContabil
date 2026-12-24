@@ -1,72 +1,73 @@
 <nexo-sidebar
   (buscar)="focarBusca()"
-  (informacao)="informar($event.titulo, $event.descricao)"
->
+  (informacao)="informar($event.titulo, $event.descricao)">
   <main class="mx-auto min-w-0 p-[clamp(18px,1.8vw,34px)] max-[760px]:p-4">
-    <nexo-toolbar titulo="Clientes" subtitulo="Gerencie empresas, contatos e documentos da sua carteira."
-      (novoCliente)="abrirJanela('empresa')" (novoContato)="abrirJanela('contato', clienteAtual())" />
+    <nexo-toolbar (novoCliente)="abrirJanela('empresa')" (novoContato)="abrirJanela('contato', clienteAtual())"
+                  subtitulo="Gerencie empresas, contatos e documentos da sua carteira." titulo="Clientes" />
 
-    <div
-      class="mb-5 grid grid-cols-[minmax(0,1.85fr)_minmax(290px,1fr)] items-center gap-5 max-[1100px]:grid-cols-1"
-    >
-      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="min-w-0 w-full">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <mat-form-field appearance="outline" class="busca-clientes" subscriptSizing="dynamic">
         <nexo-icone matPrefix nome="busca" />
         <input
           #campoBusca
-          matInput
-          aria-label="Buscar por empresa ou CNPJ"
-          placeholder="Buscar por empresa ou CNPJ"
-          [value]="busca()"
           (input)="alterarBusca($event)"
-        />
-        <kbd matSuffix class="mr-3 rounded bg-emerald-50 px-2 text-xs text-emerald-900">⌘ K</kbd>
+          [value]="busca()"
+          aria-label="Buscar por empresa ou CNPJ"
+          matInput
+          placeholder="Buscar por empresa ou CNPJ"/>
       </mat-form-field>
       <div class="flex flex-wrap justify-end gap-3">
-        <button mat-stroked-button [matMenuTriggerFor]="menuFiltros">
-          <nexo-icone nome="filtro" /> Filtros
+        <button [matMenuTriggerFor]="menuFiltros" mat-stroked-button>
+          <nexo-icone nome="filtro" />
+          Filtros
         </button>
         <mat-menu #menuFiltros="matMenu">
-          <button mat-menu-item (click)="filtrarSegmento('Todos')">Todos os segmentos</button>
+          <button (click)="filtrarSegmento('Todos')"
+                  mat-menu-item>Todos os segmentos
+          </button>
           @for (item of segmentos(); track item) {
-            <button mat-menu-item (click)="filtrarSegmento(item)">{{ item }}</button>
+            <button (click)="filtrarSegmento(item)"
+                    mat-menu-item>{{ item }}
+            </button>
           }
         </mat-menu>
-        <button mat-stroked-button (click)="exportar()">
-          <nexo-icone nome="baixar" /> Exportar
+        <button (click)="exportar()"
+                mat-stroked-button>
+          <nexo-icone nome="baixar" />
+          Exportar
         </button>
       </div>
     </div>
     @if (segmento() !== 'Todos') {
-      <button mat-button class="mb-2" (click)="filtrarSegmento('Todos')">
+      <button (click)="filtrarSegmento('Todos')"
+              class="mb-2"
+              mat-button>
         Segmento: {{ segmento() }} · Limpar
       </button>
     }
 
     <div
-      class="grid grid-cols-[minmax(0,1.85fr)_minmax(290px,1fr)] items-start gap-5 max-[1100px]:grid-cols-1"
-    >
+      class="grid grid-cols-[minmax(0,1.85fr)_minmax(290px,1fr)] items-start gap-5 max-[1100px]:grid-cols-1">
       <section class="min-w-0">
-        <div class="mb-4 flex flex-wrap gap-2" aria-label="Filtrar por status">
+        <div aria-label="Filtrar por status" class="mb-4 flex flex-wrap gap-2">
           <button
-            mat-stroked-button
-            [class.filtro-ativo]="status() === 'Todos'"
-            [attr.aria-pressed]="status() === 'Todos'"
             (click)="filtrar('Todos')"
-          >
+            [attr.aria-pressed]="status() === 'Todos'"
+            [class.filtro-ativo]="status() === 'Todos'"
+            mat-stroked-button>
             Todos <span class="contador">{{ contar('Todos') }}</span>
           </button>
           @for (item of statusDisponiveis; track item) {
             <button
-              mat-stroked-button
-              [class.filtro-ativo]="status() === item"
-              [attr.aria-pressed]="status() === item"
               (click)="filtrar(item)"
-            >
+              [attr.aria-pressed]="status() === item"
+              [class.filtro-ativo]="status() === item"
+              mat-stroked-button>
               <i
-                class="ponto-status"
-                [class.pendente]="item === 'Pendente'"
                 [class.atencao]="item === 'Em atenção'"
-              ></i>
+                [class.pendente]="item === 'Pendente'"
+                class="ponto-status">
+              </i>
               {{ item === 'Ativa' ? 'Ativas' : item === 'Pendente' ? 'Pendentes' : item }}
               <span class="contador">{{ contar(item) }}</span>
             </button>
@@ -74,165 +75,161 @@
         </div>
         <div class="tabela overflow-x-auto rounded-2xl border border-emerald-950/10 bg-white">
           <table
-            mat-table
             [dataSource]="exibidos()"
             aria-label="Carteira de clientes"
             class="w-full min-w-[730px]"
-          >
+            mat-table>
             <ng-container matColumnDef="empresa">
-              <th mat-header-cell *matHeaderCellDef>
-                <button mat-button (click)="ordenar()">Empresa ↕</button>
+              <th *matHeaderCellDef mat-header-cell>
+                <button (click)="ordenar()" mat-button>Empresa ↕</button>
               </th>
-              <td mat-cell *matCellDef="let cliente">
+              <td *matCellDef="let cliente" mat-cell>
                 <button
-                  class="flex items-center gap-3 border-0 bg-transparent text-left"
                   (click)="selecionado.set(cliente.id)"
-                >
-                  <span class="sigla" [style.background]="cliente.cor">{{ cliente.sigla }}</span>
-                  <span
-                    ><strong>{{ cliente.nome }}</strong
-                    ><small>{{ cliente.local }}</small></span
-                  >
+                  class="flex items-center gap-3 border-0 bg-transparent text-left">
+                  <span [style.background]="cliente.cor" class="sigla">{{ cliente.sigla }}</span>
+                  <span>
+                    <strong>{{ cliente.nome }}</strong>
+                    <small>{{ cliente.local }}</small>
+                  </span>
                 </button>
               </td>
             </ng-container>
-            <ng-container matColumnDef="cnpj"
-              ><th mat-header-cell *matHeaderCellDef>CNPJ</th>
-              <td mat-cell *matCellDef="let cliente">{{ cliente.cnpj }}</td></ng-container
-            >
-            <ng-container matColumnDef="segmento"
-              ><th mat-header-cell *matHeaderCellDef>Segmento</th>
-              <td mat-cell *matCellDef="let cliente">
+            <ng-container matColumnDef="cnpj">
+              <th *matHeaderCellDef mat-header-cell>CNPJ</th>
+              <td *matCellDef="let cliente" mat-cell>
+                {{ cliente.cnpj }}
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="segmento">
+              <th *matHeaderCellDef mat-header-cell>Segmento</th>
+              <td *matCellDef="let cliente" mat-cell>
                 <span class="etiqueta">{{ cliente.segmento }}</span>
-              </td></ng-container
-            >
-            <ng-container matColumnDef="contatos"
-              ><th mat-header-cell *matHeaderCellDef>Contatos</th>
-              <td mat-cell *matCellDef="let cliente">
-                <span class="inline-flex items-center gap-1"
-                  ><nexo-icone nome="clientes" /> {{ cliente.contatos.length }}</span
-                >
-              </td></ng-container
-            >
-            <ng-container matColumnDef="documentos"
-              ><th mat-header-cell *matHeaderCellDef>Documentos</th>
-              <td mat-cell *matCellDef="let cliente">
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="contatos">
+              <th *matHeaderCellDef mat-header-cell>Contatos</th>
+              <td *matCellDef="let cliente" mat-cell>
+                <span class="inline-flex items-center gap-1">
+                  <nexo-icone nome="clientes" />
+                  {{ cliente.contatos.length }}
+                </span>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="documentos">
+              <th *matHeaderCellDef mat-header-cell>Documentos</th>
+              <td *matCellDef="let cliente" mat-cell>
                 <div class="flex items-center gap-2">
-                  <span class="trilho"
-                    ><i
-                      [style.width.%]="percentual(cliente)"
-                      [class.baixo]="percentual(cliente) < 50"
-                    ></i></span
-                  >{{ percentual(cliente) }}%
+                  <span class="trilho">
+                    <i [class.baixo]="percentual(cliente) < 50"
+                       [style.width.%]="percentual(cliente)">
+                    </i>
+                  </span>
+                  {{ percentual(cliente) }}%
                 </div>
                 <small>{{ cliente.recebidos }} de {{ cliente.totalDocumentos }}</small>
-              </td></ng-container
-            >
-            <ng-container matColumnDef="status"
-              ><th mat-header-cell *matHeaderCellDef>Status</th>
-              <td mat-cell *matCellDef="let cliente">
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="status">
+              <th *matHeaderCellDef mat-header-cell>Status</th>
+              <td *matCellDef="let cliente" mat-cell>
                 <span
-                  class="estado"
-                  [class.pendente]="cliente.status === 'Pendente'"
                   [class.atencao]="cliente.status === 'Em atenção'"
-                  >● {{ cliente.status }}</span
-                >
-              </td></ng-container
-            >
-            <tr mat-header-row *matHeaderRowDef="colunas"></tr>
+                  [class.pendente]="cliente.status === 'Pendente'"
+                  class="estado">
+                  ● {{ cliente.status }}
+                </span>
+              </td>
+            </ng-container>
+            <tr *matHeaderRowDef="colunas" mat-header-row></tr>
             <tr
-              mat-row
+              (click)="selecionado.set(cliente.id)"
               *matRowDef="let cliente; columns: colunas"
               [class.selecionada]="selecionado() === cliente.id"
-              (click)="selecionado.set(cliente.id)"
-            ></tr>
+              mat-row>
+            </tr>
+            <ng-template matNoDataRow>
+              <tr class="mat-row">
+                <td class="p-6 text-center text-slate-600" colspan="6" mat-cell>Nenhum cliente encontrado.</td>
+              </tr>
+            </ng-template>
           </table>
-          @if (!filtrados().length) {
-            <p class="p-6 text-center text-slate-600">Nenhum cliente encontrado.</p>
-          }
-          <footer
-            class="flex flex-wrap items-center justify-between gap-3 border-t border-emerald-950/10 p-4 text-sm text-slate-600"
-          >
-            <span
-              >Mostrando {{ filtrados().length ? pagina() * tamanhoPagina + 1 : 0 }} a
+          @if (filtrados().length) {
+            <footer
+              class="flex flex-wrap items-center justify-between gap-3 border-t border-emerald-950/10 p-4 text-sm text-slate-600">
+            <span>
+              Mostrando {{ filtrados().length ? pagina() * tamanhoPagina + 1 : 0 }} a
               {{
                 (pagina() + 1) * tamanhoPagina < filtrados().length
                   ? (pagina() + 1) * tamanhoPagina
                   : filtrados().length
               }}
-              de {{ filtrados().length }} clientes</span
-            >
+              de {{ filtrados().length }} clientes
+            </span>
             <div class="flex items-center gap-1">
               <button
-                mat-icon-button
-                aria-label="Página anterior"
-                [disabled]="pagina() === 0"
                 (click)="mudarPagina(pagina() - 1)"
-              >
-                ‹
+                [disabled]="pagina() === 0"
+                aria-label="Página anterior"
+                mat-icon-button>‹
               </button>
               @for (numero of paginas(); track numero) {
                 <button
-                  mat-button
-                  [class.filtro-ativo]="pagina() === numero"
-                  [attr.aria-label]="'Página ' + (numero + 1)"
                   (click)="mudarPagina(numero)"
-                >
+                  [attr.aria-label]="'Página ' + (numero + 1)"
+                  [class.filtro-ativo]="pagina() === numero"
+                  mat-button>
                   {{ numero + 1 }}
                 </button>
               }
               <button
-                mat-icon-button
-                aria-label="Próxima página"
-                [disabled]="pagina() >= paginas().length - 1"
                 (click)="mudarPagina(pagina() + 1)"
-              >
+                [disabled]="pagina() >= paginas().length - 1"
+                aria-label="Próxima página"
+                mat-icon-button>
                 ›
               </button>
             </div>
           </footer>
+          }
         </div>
       </section>
 
       @if (clienteAtual(); as cliente) {
         <section
-          class="detalhes overflow-hidden rounded-2xl border border-emerald-950/10 bg-white"
           aria-label="Detalhes do cliente"
-        >
+          class="detalhes overflow-hidden rounded-2xl border border-emerald-950/10 bg-white">
           <header class="flex flex-wrap items-center gap-3 p-5">
-            <span class="sigla" [style.background]="cliente.cor">{{ cliente.sigla }}</span>
+            <span [style.background]="cliente.cor" class="sigla">{{ cliente.sigla }}</span>
             <div class="min-w-0 flex-1">
-              <strong class="block">{{ cliente.nome }}</strong
-              ><small>{{ cliente.cnpj }} · {{ cliente.local }}</small>
+              <strong class="block">{{ cliente.nome }}</strong>
+              <small>{{ cliente.cnpj }} · {{ cliente.local }}</small>
             </div>
             <span
-              class="estado"
-              [class.pendente]="cliente.status === 'Pendente'"
               [class.atencao]="cliente.status === 'Em atenção'"
-              >● {{ cliente.status }}</span
-            >
-            <button mat-icon-button aria-label="Mais opções" [matMenuTriggerFor]="menuCliente">
+              [class.pendente]="cliente.status === 'Pendente'"
+              class="estado">
+              ● {{ cliente.status }}
+            </span>
+            <button [matMenuTriggerFor]="menuCliente" aria-label="Mais opções" mat-icon-button>
               ···
             </button>
-            <mat-menu #menuCliente="matMenu"
-              ><button mat-menu-item (click)="abrirJanela('ficha', cliente)">
+            <mat-menu #menuCliente="matMenu">
+              <button (click)="abrirJanela('ficha', cliente)" mat-menu-item>
                 Ver ficha completa
-              </button></mat-menu
-            >
+              </button>
+            </mat-menu>
           </header>
           <div
-            class="grid grid-cols-4 gap-1 bg-emerald-50 px-3 py-4 text-center text-xs text-emerald-900"
-          >
+            class="grid grid-cols-4 gap-1 bg-emerald-50 px-3 py-4 text-center text-xs text-emerald-900">
             <div>
-              <strong>{{ cliente.contatos.length }}</strong
-              ><small>Contatos</small>
+              <strong>{{ cliente.contatos.length }}</strong><small>Contatos</small>
             </div>
             <div>
               <strong>{{ percentual(cliente) }}%</strong><small>Documentos</small>
             </div>
             <div>
-              <strong>{{ cliente.totalDocumentos }}</strong
-              ><small>Arquivos</small>
+              <strong>{{ cliente.totalDocumentos }}</strong><small>Arquivos</small>
             </div>
             <div><strong>Atualizado</strong><small>Agora</small></div>
           </div>
@@ -241,64 +238,59 @@
               <h2 class="m-0 text-xl font-semibold">
                 Contatos <span class="contador">{{ cliente.contatos.length }}</span>
               </h2>
-              <button mat-button (click)="abrirJanela('ficha', cliente)">Ver todos ›</button>
+              <button (click)="abrirJanela('ficha', cliente)" mat-button>Ver todos ›</button>
             </div>
             <button
-              mat-stroked-button
-              class="justify-self-start"
               (click)="abrirJanela('contato', cliente)"
-            >
-              <nexo-icone nome="mais" /> Adicionar contato
+              class="justify-self-start"
+              mat-stroked-button>
+              <nexo-icone nome="mais" />
+              Adicionar contato
             </button>
             @for (contato of cliente.contatos; track $index) {
               <div class="flex items-center gap-3 py-1">
                 <span
-                  class="avatar"
                   [style.background]="['#008b80', '#7750bd', '#e99d00', '#3d9d4d'][$index % 4]"
-                  >{{ contato.nome.split(' ')[0][0]
-                  }}{{ contato.nome.split(' ').at(-1)?.[0] }}</span
-                >
+                  class="avatar">{{
+                    contato.nome.split(' ')[0][0]
+                  }}{{ contato.nome.split(' ').at(-1)?.[0] }}</span>
                 <div class="min-w-0 flex-1">
-                  <strong class="block">{{ contato.nome }}</strong
-                  ><small class="break-all">{{ contato.email }}</small
-                  ><span class="etiqueta mt-1 inline-block">{{ contato.categoria }}</span>
+                  <strong class="block">{{ contato.nome }}</strong><small class="break-all">{{ contato.email }}</small><span class="etiqueta mt-1 inline-block">{{ contato.categoria }}</span>
                 </div>
-                <span class="estado" [class.pendente]="contato.status === 'Aguardando'"
-                  >● {{ contato.status }}</span
-                >
+                <span [class.pendente]="contato.status === 'Aguardando'" class="estado">● {{ contato.status }}</span>
                 <a
-                  mat-icon-button
                   [attr.aria-label]="'E-mail de ' + contato.nome"
                   [href]="'mailto:' + contato.email"
-                  ><nexo-icone nome="email"
-                /></a>
+                  mat-icon-button>
+                  <nexo-icone nome="email"/>
+                </a>
               </div>
             }
             <div class="rounded-xl border border-emerald-800/20 bg-emerald-50 p-4">
               <div class="flex items-center justify-between gap-2">
-                <strong>Documentos</strong
-                ><span class="inline-flex items-center gap-2"
-                  ><span class="trilho"><i [style.width.%]="percentual(cliente)"></i></span
-                  >{{ percentual(cliente) }}%</span
-                >
+                <strong>Documentos</strong><span class="inline-flex items-center gap-2"><span class="trilho"><i [style.width.%]="percentual(cliente)"></i></span>{{ percentual(cliente) }}%</span>
               </div>
               <div class="mt-2 flex flex-wrap items-center justify-between text-sm">
-                <small>{{ cliente.recebidos }} de {{ cliente.totalDocumentos }} concluídos</small
-                ><button mat-button (click)="abrirJanela('documentos', cliente)">
+                <small>{{ cliente.recebidos }} de {{ cliente.totalDocumentos }} concluídos</small>
+                <button (click)="abrirJanela('documentos', cliente)" mat-button>
                   Ver documentos ›
                 </button>
               </div>
             </div>
           </div>
           <footer class="grid gap-2 border-t border-emerald-950/10 p-4">
-            <button mat-flat-button (click)="abrirJanela('ficha', cliente)">
-              Ver ficha completa <nexo-icone nome="seta" />
+            <button (click)="abrirJanela('ficha', cliente)" mat-flat-button>
+              Ver ficha completa
+              <nexo-icone nome="seta" />
             </button>
             <div class="grid grid-cols-2 gap-2">
-              <button mat-stroked-button (click)="navegar('emails')">
-                <nexo-icone nome="email" /> E-mails</button
-              ><button mat-stroked-button (click)="navegar('campanhas')">
-                <nexo-icone nome="campanha" /> Campanhas
+              <button (click)="navegar('emails')" mat-stroked-button>
+                <nexo-icone nome="email" />
+                E-mails
+              </button>
+              <button (click)="navegar('campanhas')" mat-stroked-button>
+                <nexo-icone nome="campanha" />
+                Campanhas
               </button>
             </div>
           </footer>

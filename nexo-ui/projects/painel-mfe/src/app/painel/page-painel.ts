@@ -44,6 +44,7 @@ export interface DadosPagina {
 })
 export class PagePainel {
   readonly dados = inject<DadosPagina>(MAT_DIALOG_DATA);
+  readonly categorias: CategoriaContato[] = ['Dono', 'Financeiro', 'Advogado', 'Contador'];
   private readonly referencia = inject(MatDialogRef<PagePainel>);
   private readonly fabrica = inject(FormBuilder);
   readonly formulario = this.fabrica.nonNullable.group({
@@ -53,7 +54,6 @@ export class PagePainel {
     contato: ['', Validators.required],
     email: ['', [Validators.required, Validators.email]],
   });
-  readonly categorias: CategoriaContato[] = ['Dono', 'Financeiro', 'Advogado', 'Contador'];
   readonly formularioContato = this.fabrica.nonNullable.group({
     empresaId: [0, Validators.min(1)],
     nome: ['', Validators.required],

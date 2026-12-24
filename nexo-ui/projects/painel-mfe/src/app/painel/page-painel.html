@@ -1,36 +1,36 @@
 <h2 mat-dialog-title>{{ dados.titulo }}</h2>
 @if (dados.tipo === 'cliente') {
   <mat-dialog-content>
-    <form id="novo-cliente" [formGroup]="formulario" (ngSubmit)="salvarCliente()">
+    <form (ngSubmit)="salvarCliente()" [formGroup]="formulario" id="novo-cliente">
       <mat-form-field appearance="outline">
         <mat-label>Nome da empresa</mat-label>
-        <input matInput formControlName="nome" />
+        <input formControlName="nome" matInput />
       </mat-form-field>
       <mat-form-field appearance="outline">
         <mat-label>CNPJ</mat-label>
-        <input matInput formControlName="cnpj" />
+        <input formControlName="cnpj" matInput />
       </mat-form-field>
       <mat-form-field appearance="outline">
         <mat-label>Segmento</mat-label>
-        <input matInput formControlName="segmento" />
+        <input formControlName="segmento" matInput />
       </mat-form-field>
       <mat-form-field appearance="outline">
         <mat-label>Nome do contato</mat-label>
-        <input matInput formControlName="contato" />
+        <input formControlName="contato" matInput />
       </mat-form-field>
       <mat-form-field appearance="outline">
         <mat-label>E-mail do contato</mat-label>
-        <input matInput type="email" formControlName="email" />
+        <input formControlName="email" matInput type="email" />
       </mat-form-field>
     </form>
   </mat-dialog-content>
   <mat-dialog-actions align="end">
     <button mat-button mat-dialog-close>Cancelar</button>
-    <button mat-flat-button type="submit" form="novo-cliente">Salvar cliente</button>
+    <button form="novo-cliente" mat-flat-button type="submit">Salvar cliente</button>
   </mat-dialog-actions>
 } @else if (dados.tipo === 'contato') {
   <mat-dialog-content>
-    <form id="novo-contato" [formGroup]="formularioContato" (ngSubmit)="salvarContato()">
+    <form (ngSubmit)="salvarContato()" [formGroup]="formularioContato" id="novo-contato">
       <mat-form-field appearance="outline">
         <mat-label>Empresa</mat-label>
         <mat-select formControlName="empresaId">
@@ -41,11 +41,11 @@
       </mat-form-field>
       <mat-form-field appearance="outline">
         <mat-label>Nome do contato</mat-label>
-        <input matInput formControlName="nome" />
+        <input formControlName="nome" matInput />
       </mat-form-field>
       <mat-form-field appearance="outline">
         <mat-label>E-mail do contato</mat-label>
-        <input matInput type="email" formControlName="email" />
+        <input formControlName="email" matInput type="email" />
       </mat-form-field>
       <mat-form-field appearance="outline">
         <mat-label>Categoria</mat-label>
@@ -59,16 +59,16 @@
   </mat-dialog-content>
   <mat-dialog-actions align="end">
     <button mat-button mat-dialog-close>Cancelar</button>
-    <button mat-flat-button type="submit" form="novo-contato">Salvar contato</button>
+    <button form="novo-contato" mat-flat-button type="submit">Salvar contato</button>
   </mat-dialog-actions>
 } @else {
   <mat-dialog-content>{{ dados.descricao }}</mat-dialog-content>
   <mat-dialog-actions align="end">
     @if (dados.tipo === 'lembrete') {
       <button mat-button mat-dialog-close>Cancelar</button>
-      <button mat-flat-button (click)="confirmar()">Criar lembrete</button>
+      <button (click)="confirmar()" mat-flat-button>Criar lembrete</button>
     } @else {
-      <button mat-flat-button mat-dialog-close>Fechar</button>
+      <button mat-dialog-close mat-flat-button>Fechar</button>
     }
   </mat-dialog-actions>
 }

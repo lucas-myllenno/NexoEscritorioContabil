@@ -2,44 +2,66 @@
   display: block;
 }
 
-.tabela table {
+.busca-clientes {
+  width: min(100%, 540px);
+}
+
+.busca-clientes nexo-icone {
+  margin: 0 10px 0 13px;
+  color: #28594a;
+}
+
+.tabela table.mat-mdc-table,
+.tabela mat-table {
   background: transparent;
 }
-.tabela th {
+
+.tabela th.mat-mdc-header-cell {
   color: #36564d;
   font-size: 11px;
   text-transform: uppercase;
   white-space: nowrap;
 }
-.tabela td {
+
+.tabela td.mat-mdc-cell {
   color: #243e35;
   font-size: 15px;
   padding: 8px;
   border-bottom-color: #dce6e0;
 }
-.tabela th {
+
+.tabela th.mat-mdc-header-cell {
   border-bottom-color: #dce6e0;
 }
-.tabela tr.mat-mdc-row {
+
+.tabela tr.mat-mdc-row,
+.tabela tr.mat-row {
   height: clamp(72px, 8.8vh, 118px);
   cursor: pointer;
 }
-.tabela tr.selecionada {
+
+.tabela tr.selecionada.mat-mdc-row,
+.tabela tr.selecionada.mat-row {
   background: #e2f3e9;
 }
+
 .tabela tr.selecionada td:first-child {
   box-shadow: inset 4px 0 #079565;
 }
-.tabela td small,
-.tabela td strong,
+
+.tabela td.mat-mdc-cell small,
+.tabela td.mat-mdc-cell strong,
 .detalhes small {
   display: block;
 }
-.tabela small,
+
+.tabela td.mat-mdc-cell small,
+.tabela td.mat-mdc-cell small,
 .detalhes small {
   color: #4c655b;
   font-size: 13px;
 }
+
 .sigla,
 .avatar {
   display: inline-grid;
@@ -48,18 +70,21 @@
   color: white;
   font-weight: 700;
 }
+
 .sigla {
   width: 42px;
   height: 42px;
   border-radius: 8px;
   font-size: 20px;
 }
+
 .avatar {
   width: 36px;
   height: 36px;
   border-radius: 50%;
   font-size: 14px;
 }
+
 .etiqueta,
 .estado,
 .contador {
@@ -71,17 +96,21 @@
   background: #e0efe6;
   color: #086346;
 }
+
 .contador {
   padding: 2px 6px;
 }
+
 .estado.pendente {
   background: #fff0ca;
   color: #875600;
 }
+
 .estado.atencao {
   background: #ffdfd9;
   color: #a6261b;
 }
+
 .ponto-status {
   display: inline-block;
   width: 9px;
@@ -89,16 +118,20 @@
   border-radius: 50%;
   background: #079565;
 }
+
 .ponto-status.pendente {
   background: #e8a000;
 }
+
 .ponto-status.atencao {
   background: #e34742;
 }
+
 .filtro-ativo {
   background: #086342 !important;
   color: white !important;
 }
+
 .trilho {
   display: inline-block;
   overflow: hidden;
@@ -107,19 +140,23 @@
   border-radius: 8px;
   background: #dce6df;
 }
+
 .trilho i {
   display: block;
   height: 100%;
   border-radius: inherit;
   background: #159763;
 }
+
 .trilho i.baixo {
   background: #dd8625;
 }
+
 .detalhes header .sigla {
   width: 46px;
   height: 46px;
 }
+
 .detalhes strong {
   color: #123e2f;
 }

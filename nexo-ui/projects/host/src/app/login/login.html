@@ -1,10 +1,10 @@
 <main class="grid min-h-screen grid-cols-2 max-[850px]:grid-cols-1">
-  <section class="painel-marca" aria-label="Conheça o Nexo">
+  <section aria-label="Conheça o Nexo" class="painel-marca">
     <div class="relative mx-auto max-w-[850px] p-[clamp(26px,3.2vw,64px)] max-[850px]:p-6">
       <div class="marca">
-        <svg class="size-[1em]" viewBox="0 0 44 44" aria-hidden="true">
-          <path fill="#a0ffe0" d="M3 13 12 5l9 7v12l-9-7v20L3 32z" />
-          <path fill="#23e6a6" d="m12 5 9 1 13 12V7l8-5v28l-9 9-12-10V17l13 11v-3z" />
+        <svg aria-hidden="true" class="size-[1em]" viewBox="0 0 44 44">
+          <path d="M3 13 12 5l9 7v12l-9-7v20L3 32z" fill="#a0ffe0" />
+          <path d="m12 5 9 1 13 12V7l8-5v28l-9 9-12-10V17l13 11v-3z" fill="#23e6a6" />
         </svg>
         <span>Nexo<span class="ponto-marca">.</span></span>
       </div>
@@ -18,7 +18,7 @@
         </p>
       </div>
 
-      <div class="ilustracao" aria-hidden="true">
+      <div aria-hidden="true" class="ilustracao">
         <div class="painel">
           <div class="cabecalho-painel">
             <strong>Visão geral</strong><span>Últimos 30 dias ⌄</span>
@@ -44,9 +44,7 @@
             <div class="grafico">
               <span>Mensagens enviadas</span>
               <div class="barras">
-                <i style="--altura: 32%"></i><i style="--altura: 46%"></i
-                ><i style="--altura: 66%"></i> <i style="--altura: 39%"></i
-                ><i style="--altura: 58%"></i><i style="--altura: 91%"></i>
+                <i style="--altura: 32%"></i><i style="--altura: 46%"></i><i style="--altura: 66%"></i> <i style="--altura: 39%"></i><i style="--altura: 58%"></i><i style="--altura: 91%"></i>
                 <i style="--altura: 61%"></i><i style="--altura: 77%"></i>
               </div>
             </div>
@@ -88,7 +86,7 @@
     </div>
   </section>
 
-  <section class="painel-formulario" aria-labelledby="titulo-entrada">
+  <section aria-labelledby="titulo-entrada" class="painel-formulario">
     <div class="conteudo-formulario">
       <div class="boas-vindas"><span></span> Bem-vindo de volta</div>
       <h2 id="titulo-entrada">Entrar na sua conta</h2>
@@ -100,12 +98,12 @@
         <mat-form-field appearance="outline" class="largura-total">
           <mat-label>E-mail</mat-label>
           <mat-icon matPrefix>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <rect x="3" y="5" width="18" height="14" rx="2" />
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <rect height="14" rx="2" width="18" x="3" y="5" />
               <path d="m4 7 8 6 8-6" />
             </svg>
           </mat-icon>
-          <input matInput type="email" placeholder="seu&#64;email.com" autocomplete="email" />
+          <input autocomplete="email" matInput placeholder="seu&#64;email.com" type="email" />
         </mat-form-field>
         <div class="linha-rotulo">
           <button mat-button type="button">Esqueci minha senha</button>
@@ -113,26 +111,24 @@
         <mat-form-field appearance="outline" class="largura-total">
           <mat-label>Senha</mat-label>
           <mat-icon matPrefix>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <rect x="5" y="10" width="14" height="11" rx="2" />
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <rect height="11" rx="2" width="14" x="5" y="10" />
               <path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2" />
             </svg>
           </mat-icon>
           <input
-            matInput
             [type]="mostrarSenha() ? 'text' : 'password'"
             autocomplete="current-password"
-          />
+            matInput/>
           <button
-            mat-icon-button
-            matSuffix
-            type="button"
             (click)="alternarSenha()"
             [attr.aria-label]="mostrarSenha() ? 'Ocultar senha' : 'Mostrar senha'"
             [attr.aria-pressed]="mostrarSenha()"
-          >
+            mat-icon-button
+            matSuffix
+            type="button">
             <mat-icon>
-              <svg viewBox="0 0 24 24" aria-hidden="true">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
                 <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
                 <circle cx="12" cy="12" r="3" />
               </svg>
@@ -141,17 +137,17 @@
         </mat-form-field>
         <mat-checkbox class="lembrar">Manter-me conectado</mat-checkbox>
         <!-- TODO: O método de autenticação ainda não foi finalizado. -->
-        <button mat-flat-button class="entrar" type="button" routerLink="/painel">
+        <button class="entrar" mat-flat-button routerLink="/painel" type="button">
           Entrar <span aria-hidden="true">→</span>
         </button>
       </div>
       <mat-card appearance="outlined" class="cartao-conta">
-        <span class="predio" aria-hidden="true">▥</span>
+        <span aria-hidden="true" class="predio">▥</span>
         <div>
           <strong>Você é um contador?</strong>
           <p>Acesse o portal do seu escritório contábil.</p>
         </div>
-        <span class="seta" aria-hidden="true">›</span>
+        <span aria-hidden="true" class="seta">›</span>
       </mat-card>
     </div>
     <footer class="direitos-autorais">© Lucas Myllenno. Todos os direitos reservados.</footer>

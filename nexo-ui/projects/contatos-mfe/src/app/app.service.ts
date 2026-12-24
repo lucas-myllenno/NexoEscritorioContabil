@@ -8,11 +8,18 @@ import { MatInputModule } from '@angular/material/input';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatTableModule } from '@angular/material/table';
 import { Sidebar } from '../../../core/sidebar/sidebar';
 import { Toolbar } from '../../../core/toolbar/toolbar';
 import { Icone } from '../../../shared/icone';
 import {
-  categorias, Categoria, Contato, filtrarContatos, gerarCsvContatos, OrdemContato, StatusContato,
+  Categoria,
+  categorias,
+  Contato,
+  filtrarContatos,
+  gerarCsvContatos,
+  OrdemContato,
+  StatusContato,
 } from './contatos/contatos.dados';
 import { EstadoContatos } from './contatos/contatos.estado';
 import { DadosContato, PageContato } from './contatos/page-contato';
@@ -20,43 +27,77 @@ import { DadosContato, PageContato } from './contatos/page-contato';
 @Component({
   selector: 'nexo-contatos',
   imports: [
-    Sidebar, Toolbar, Icone, MatButtonModule, MatCheckboxModule, MatDialogModule,
-    MatFormFieldModule, MatInputModule, MatMenuModule, MatSelectModule,
+    Sidebar,
+    Toolbar,
+    Icone,
+    MatButtonModule,
+    MatCheckboxModule,
+    MatDialogModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatMenuModule,
+    MatSelectModule,
+    MatTableModule,
   ],
   templateUrl: './contatos/page-contatos.html',
   styleUrl: './contatos/page-contatos.scss',
 })
 export class AppService {
   readonly Math = Math;
-  private readonly estado = inject(EstadoContatos);
-  private readonly janela = inject(MatDialog);
-  private readonly aviso = inject(MatSnackBar);
-  private readonly router = inject(Router);
-  private readonly campoBusca = viewChild<ElementRef<HTMLInputElement>>('campoBusca');
   readonly busca = signal('');
   readonly categoria = signal<Categoria | 'Todos'>('Todos');
   readonly status = signal<StatusContato | 'Todos'>('Todos');
   readonly ordem = signal<OrdemContato>('Mais recentes');
   readonly pagina = signal(0);
+  readonly colunas = [
+    'selecao',
+    'contato',
+    'empresa',
+    'categoria',
+    'status',
+    'ultimoContato',
+    'acoes',
+  ];
   readonly selecionados = signal<Set<number>>(new Set());
   readonly compacta = signal(false);
   readonly categorias = categorias;
-  readonly statusDisponiveis: (StatusContato | 'Todos')[] = ['Todos', 'Ativo', 'Aguardando', 'Inativo'];
+  readonly statusDisponiveis: (StatusContato | 'Todos')[] = [
+    'Todos',
+    'Ativo',
+    'Aguardando',
+    'Inativo',
+  ];
   readonly ordens: OrdemContato[] = ['Mais recentes', 'Mais antigos', 'Nome A–Z', 'Nome Z–A'];
   readonly tamanho = 8;
-  readonly totalContatos = computed(() => this.estado.contatos().length);
-  readonly filtrados = computed(() =>
-    filtrarContatos(this.estado.contatos(), this.busca(), this.categoria(), this.status(), this.ordem()),
-  );
   readonly paginas = computed(() => Math.ceil(this.filtrados().length / this.tamanho));
-  readonly exibidos = computed(() => this.filtrados().slice(this.pagina() * this.tamanho, (this.pagina() + 1) * this.tamanho));
-  readonly todosMarcados = computed(() => this.exibidos().length > 0 && this.exibidos().every((c) => this.selecionados().has(c.id)));
+  readonly exibidos = computed(() =>
+    this.filtrados().slice(this.pagina() * this.tamanho, (this.pagina() + 1) * this.tamanho),
+  );
+  readonly todosMarcados = computed(
+    () => this.exibidos().length > 0 && this.exibidos().every((c) => this.selecionados().has(c.id)),
+  );
   readonly paginasVisiveis = computed(() => {
     const total = this.paginas();
     const atual = this.pagina();
     return [...new Set([0, 1, 2, atual - 1, atual, atual + 1, total - 1])]
-      .filter((p) => p >= 0 && p < total).sort((a, b) => a - b);
+      .filter((p) => p >= 0 && p < total)
+      .sort((a, b) => a - b);
   });
+  private readonly estado = inject(EstadoContatos);
+  readonly totalContatos = computed(() => this.estado.contatos().length);
+  readonly filtrados = computed(() =>
+    filtrarContatos(
+      this.estado.contatos(),
+      this.busca(),
+      this.categoria(),
+      this.status(),
+      this.ordem(),
+    ),
+  );
+  private readonly janela = inject(MatDialog);
+  private readonly aviso = inject(MatSnackBar);
+  private readonly router = inject(Router);
+  private readonly campoBusca = viewChild<ElementRef<HTMLInputElement>>('campoBusca');
 
   alterarBusca(evento: Event) {
     this.busca.set((evento.target as HTMLInputElement).value);
@@ -85,7 +126,8 @@ export class AppService {
   marcar(id: number, marcado: boolean) {
     this.selecionados.update((atuais) => {
       const novos = new Set(atuais);
-      if (marcado) novos.add(id); else novos.delete(id);
+      if (marcado) novos.add(id);
+      else novos.delete(id);
       return novos;
     });
   }
@@ -104,26 +146,40 @@ export class AppService {
 
   novoContato() {
     const empresas = [...new Set(this.estado.contatos().map((c) => c.empresa))].sort();
-    this.janela.open<PageContato, DadosContato, Pick<Contato, 'nome' | 'email' | 'empresa' | 'categoria'>>(PageContato, {
-      data: { modo: 'novo', empresas }, width: '440px', maxWidth: '95vw',
-    }).afterClosed().subscribe((dados) => {
-      if (!dados) return;
-      this.estado.adicionar(dados);
-      this.busca.set('');
-      this.categoria.set('Todos');
-      this.status.set('Todos');
-      this.ordem.set('Mais recentes');
-      this.pagina.set(0);
-      this.notificar('Contato adicionado aos dados simulados.');
-    });
+    this.janela
+      .open<PageContato, DadosContato, Pick<Contato, 'nome' | 'email' | 'empresa' | 'categoria'>>(
+        PageContato,
+        {
+          data: { modo: 'novo', empresas },
+          width: '440px',
+          maxWidth: '95vw',
+        },
+      )
+      .afterClosed()
+      .subscribe((dados) => {
+        if (!dados) return;
+        this.estado.adicionar(dados);
+        this.busca.set('');
+        this.categoria.set('Todos');
+        this.status.set('Todos');
+        this.ordem.set('Mais recentes');
+        this.pagina.set(0);
+        this.notificar('Contato adicionado aos dados simulados.');
+      });
   }
 
   detalhes(contato: Contato) {
-    this.janela.open(PageContato, { data: { modo: 'detalhes', contato } satisfies DadosContato, width: '420px', maxWidth: '95vw' });
+    this.janela.open(PageContato, {
+      data: { modo: 'detalhes', contato } satisfies DadosContato,
+      width: '420px',
+      maxWidth: '95vw',
+    });
   }
 
   informar(titulo: string, descricao: string) {
-    this.janela.open(PageContato, { data: { modo: 'informacao', titulo, descricao } satisfies DadosContato });
+    this.janela.open(PageContato, {
+      data: { modo: 'informacao', titulo, descricao } satisfies DadosContato,
+    });
   }
 
   alternarStatus(contato: Contato) {
@@ -134,7 +190,9 @@ export class AppService {
   exportar() {
     const ids = this.selecionados();
     const lista = ids.size ? this.estado.contatos().filter((c) => ids.has(c.id)) : this.filtrados();
-    const url = URL.createObjectURL(new Blob(['\ufeff', gerarCsvContatos(lista)], { type: 'text/csv;charset=utf-8' }));
+    const url = URL.createObjectURL(
+      new Blob(['\ufeff', gerarCsvContatos(lista)], { type: 'text/csv;charset=utf-8' }),
+    );
     const link = document.createElement('a');
     link.href = url;
     link.download = 'contatos.csv';
@@ -144,7 +202,13 @@ export class AppService {
   }
 
   sigla(nome: string) {
-    return nome.trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join('').toUpperCase();
+    return nome
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((p) => p[0])
+      .join('')
+      .toUpperCase();
   }
 
   private notificar(mensagem: string) {

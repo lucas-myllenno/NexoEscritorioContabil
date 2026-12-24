@@ -1,8 +1,26 @@
-:host { display: block; color: #193a30; }
-.busca-contatos { width: min(100%, 540px); }
-.busca-contatos nexo-icone { margin: 0 10px 0 13px; color: #28594a; }
-.ordem { width: 175px; }
-button.ativo:not(:disabled) { background: #096448; color: white; }
+:host {
+  display: block;
+  color: #193a30;
+}
+
+.busca-contatos {
+  width: min(100%, 540px);
+}
+
+.busca-contatos nexo-icone {
+  margin: 0 10px 0 13px;
+  color: #28594a;
+}
+
+.ordem {
+  width: 175px;
+}
+
+button.ativo:not(:disabled) {
+  background: #096448;
+  color: white;
+}
+
 .tabela-container {
   overflow: hidden;
   border: 1px solid #d1dfd7;
@@ -10,15 +28,61 @@ button.ativo:not(:disabled) { background: #096448; color: white; }
   background: #fbfdfc;
   box-shadow: 0 2px 6px #123d2310;
 }
-table { border-collapse: collapse; text-align: left; }
-th, td { padding: 10px 13px; border-bottom: 1px solid #dce6e0; }
-th { background: #e9f0ec; color: #36564d; font-size: 13px; font-weight: 600; white-space: nowrap; }
-td { height: clamp(64px, 7.4vh, 92px); font-size: 14px; color: #243e35; }
-td:first-child, th:first-child { width: 46px; padding: 4px; }
-td strong, td small { display: block; }
-td strong { font-weight: 650; white-space: nowrap; }
-td small { margin-top: 3px; color: #52685e; font-size: 12px; }
-.compacta td { height: 48px; padding-top: 4px; padding-bottom: 4px; }
+
+table.mat-mdc-table {
+  border-collapse: collapse;
+  text-align: left;
+  background: transparent;
+}
+
+th.mat-mdc-header-cell,
+td.mat-mdc-cell {
+  padding: 10px 13px;
+  border-bottom: 1px solid #dce6e0;
+}
+
+th.mat-mdc-header-cell {
+  background: #e9f0ec;
+  color: #36564d;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+td.mat-mdc-cell {
+  height: clamp(64px, 7.4vh, 92px);
+  font-size: 14px;
+  color: #243e35;
+}
+
+td.mat-mdc-cell:first-child,
+th.mat-mdc-header-cell:first-child {
+  width: 46px;
+  padding: 4px;
+}
+
+td.mat-mdc-cell strong,
+td.mat-mdc-cell small {
+  display: block;
+}
+
+td.mat-mdc-cell strong {
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+td.mat-mdc-cell small {
+  margin-top: 3px;
+  color: #52685e;
+  font-size: 12px;
+}
+
+.compacta td.mat-mdc-cell {
+  height: 48px;
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
 .avatar {
   display: grid;
   place-items: center;
@@ -30,11 +94,32 @@ td small { margin-top: 3px; color: #52685e; font-size: 12px; }
   color: #146441;
   font-weight: 700;
 }
-.avatar[data-cor="1"] { background: #cde4ef; color: #225a78; }
-.avatar[data-cor="2"] { background: #e6d9f4; color: #66418d; }
-.avatar[data-cor="3"] { background: #f4dfc2; color: #87551b; }
-.avatar[data-cor="4"] { background: #c5e7df; color: #176658; }
-.avatar[data-cor="5"] { background: #d6e5d7; color: #386346; }
+
+.avatar[data-cor="1"] {
+  background: #cde4ef;
+  color: #225a78;
+}
+
+.avatar[data-cor="2"] {
+  background: #e6d9f4;
+  color: #66418d;
+}
+
+.avatar[data-cor="3"] {
+  background: #f4dfc2;
+  color: #87551b;
+}
+
+.avatar[data-cor="4"] {
+  background: #c5e7df;
+  color: #176658;
+}
+
+.avatar[data-cor="5"] {
+  background: #d6e5d7;
+  color: #386346;
+}
+
 .etiqueta {
   display: inline-flex;
   align-items: center;
@@ -47,11 +132,44 @@ td small { margin-top: 3px; color: #52685e; font-size: 12px; }
   background: #d4eddf;
   color: #17643f;
 }
-.etiqueta[data-categoria="Financeiro"] { background: #d6e8f5; color: #245e8c; }
-.etiqueta[data-categoria="Advogado"] { background: #e8dcf4; color: #6e4195; }
-.etiqueta[data-categoria="Contador"], .etiqueta[data-status="Aguardando"] { background: #f9e8c6; color: #805b16; }
-.etiqueta[data-status="Inativo"] { background: #e5e9e7; color: #52615b; }
-.etiqueta i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
-footer { padding: 12px 16px; color: #52685e; font-size: 13px; }
-.rotacionar { transform: rotate(180deg); }
-.sem-resultados { text-align: center; }
+
+.etiqueta[data-categoria="Financeiro"] {
+  background: #d6e8f5;
+  color: #245e8c;
+}
+
+.etiqueta[data-categoria="Advogado"] {
+  background: #e8dcf4;
+  color: #6e4195;
+}
+
+.etiqueta[data-categoria="Contador"], .etiqueta[data-status="Aguardando"] {
+  background: #f9e8c6;
+  color: #805b16;
+}
+
+.etiqueta[data-status="Inativo"] {
+  background: #e5e9e7;
+  color: #52615b;
+}
+
+.etiqueta i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+footer {
+  padding: 12px 16px;
+  color: #52685e;
+  font-size: 13px;
+}
+
+.rotacionar {
+  transform: rotate(180deg);
+}
+
+.sem-resultados {
+  text-align: center;
+}

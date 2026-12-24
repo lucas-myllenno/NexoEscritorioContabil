@@ -26,7 +26,7 @@ import {
   StatusEmpresa,
 } from './painel/painel.dados';
 import { EstadoPainel } from './painel/painel.estado';
-import { DadosPagina, PagePainel, NovoCliente, NovoContato } from './painel/page-painel';
+import { DadosPagina, NovoCliente, NovoContato, PagePainel } from './painel/page-painel';
 
 @Injectable()
 export class PaginadorPortugues extends MatPaginatorIntl {
@@ -62,9 +62,6 @@ export class PaginadorPortugues extends MatPaginatorIntl {
 })
 export class Painel {
   readonly estado = inject(EstadoPainel);
-  private readonly janela = inject(MatDialog);
-  private readonly aviso = inject(MatSnackBar);
-  private readonly campoBusca = viewChild(Toolbar);
   readonly resumo = resumoSimulado;
   readonly busca = signal('');
   readonly status = signal<StatusEmpresa | 'Todas'>('Todas');
@@ -128,6 +125,9 @@ export class Painel {
       alerta: false,
     },
   ]);
+  private readonly janela = inject(MatDialog);
+  private readonly aviso = inject(MatSnackBar);
+  private readonly campoBusca = viewChild(Toolbar);
 
   alterarBusca(valor: string) {
     this.busca.set(valor);
