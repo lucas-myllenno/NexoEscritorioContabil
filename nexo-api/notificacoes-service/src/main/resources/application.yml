@@ -1,0 +1,5 @@
+spring:
+  application:
+    name: notificacoes-service
+server:
+  port: 8085
