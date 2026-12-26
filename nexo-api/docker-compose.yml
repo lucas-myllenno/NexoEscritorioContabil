@@ -41,6 +41,21 @@ services:
       timeout: 5s
       retries: 10
 
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: nexo-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: [ "CMD", "rabbitmq-diagnostics", "-q", "ping" ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
   clientes-service:
     build:
       context: .
@@ -59,6 +74,55 @@ services:
       SERVER_PORT: 8081
     ports:
       - "8081:8081"
+
+  campanhas-service:
+    build:
+      context: .
+      dockerfile: campanhas-service/Dockerfile
+    container_name: nexo-campanhas-service
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      clientes-service:
+        condition: service_started
+    environment:
+      DATABASE_URL: jdbc:postgresql://postgres:5432/nexo
+      DATABASE_USER: nexo
+      DATABASE_PASSWORD: nexo
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      CLIENTES_SERVICE_URL: http://clientes-service:8081
+      SERVER_PORT: 8082
+    ports:
+      - "8082:8082"
+
+  emails-service:
+    build:
+      context: .
+      dockerfile: emails-service/Dockerfile
+    container_name: nexo-emails-service
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: jdbc:postgresql://postgres:5432/nexo
+      DATABASE_USER: nexo
+      DATABASE_PASSWORD: nexo
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      SERVER_PORT: 8083
+    ports:
+      - "8083:8083"
 
 volumes:
   postgres-data:

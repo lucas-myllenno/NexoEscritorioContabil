@@ -88,5 +88,83 @@ Na raiz do `nexo-api`:
 docker compose up -d --build
 ```
 
-Sobe PostgreSQL (`localhost:5432`, banco `nexo`), Kafka KRaft (`localhost:9092`) e o `clientes-service`
-(`localhost:8081`). Para rodar só a infraestrutura: `docker compose up -d postgres kafka`.
+Sobe PostgreSQL (`localhost:5432`, banco `nexo`), Kafka KRaft (`localhost:9092`), RabbitMQ
+(`localhost:5672`, management em `localhost:15672`) e os serviços `clientes-service`
+(`localhost:8081`), `campanhas-service` (`localhost:8082`) e `emails-service`
+(`localhost:8083`). Para rodar só a infraestrutura:
+`docker compose up -d postgres kafka rabbitmq`.
+
+## campanhas-service
+
+Campanhas de e-mail em massa. Busca os contatos no `clientes-service` via REST
+(`CLIENTES_SERVICE_URL`), enfileira um job por destinatário na fila RabbitMQ `email.send`
+e publica eventos de domínio no Kafka (tópico `nexo.eventos`).
+
+### Endpoints
+
+Todos exigem o header `X-Tenant-Id`.
+
+```text
+GET    /campanhas?status=&busca=
+GET    /campanhas/{id}
+POST   /campanhas
+PUT    /campanhas/{id}
+DELETE /campanhas/{id}
+POST   /campanhas/{id}/duplicar
+POST   /campanhas/{id}/enviar        → 202 Accepted { jobId, totalDestinatarios, ignorados }
+GET    /campanhas/{id}/progresso     → enfileirados / enviados / falhas
+```
+
+### Regras de negócio implementadas
+
+- Status: `RASCUNHO`, `AGENDADA`, `ENVIANDO`, `CONCLUIDA`, `FALHOU`.
+- Campanha `CONCLUIDA` não pode ser reenviada — use `duplicar`.
+- Campanha `ENVIANDO` não pode ser editada nem excluída.
+- Envio assíncrono: `POST /{id}/enviar` retorna `202` com `jobId`; só contatos `ATIVO`
+  recebem — `AGUARDANDO`/`INATIVO`/`BLOQUEADO` são contados como `ignorados`.
+- Categoria de destino `TODOS` ou uma categoria específica (`DONO`, `FINANCEIRO`,
+  `ADVOGADO`, `CONTADOR`).
+
+### Eventos Kafka publicados
+
+`campanha.criada`, `campanha.atualizada`, `campanha.excluida`, `campanha.duplicada`,
+`campanha.envio_iniciado` — após o commit da transação.
+
+### Observações
+
+- O progresso (`/progresso`) é mantido em memória neste serviço; o worker que consome
+  `email.send` (futuro `emails-service`) deverá reportar `enviados`/`falhas` — ex.: via
+  endpoint interno ou evento Kafka.
+- O rate limit de "1 campanha por contato a cada 1h" ainda não está implementado
+  (depende do histórico de envios do `emails-service`).
+
+## emails-service
+
+Histórico e envio de e-mails. É também o **worker** que consome a fila RabbitMQ
+`email.send` produzida pelo `campanhas-service`: registra cada e-mail de campanha no
+histórico e publica `email.enviado` no Kafka. O envio real via SES/SMTP está marcado
+como TODO até as credenciais estarem disponíveis.
+
+### Endpoints
+
+Todos exigem o header `X-Tenant-Id`.
+
+```text
+GET    /emails?empresaId=&contatoId=&categoria=&naoLido=&arquivado=&busca=
+GET    /emails/{id}
+POST   /emails                        → registra e-mail manual (origem MANUAL)
+POST   /emails/{id}/responder         → resposta em thread (em_resposta_a)
+POST   /emails/{id}/marcar-lido
+POST   /emails/{id}/arquivar
+```
+
+### Regras de negócio implementadas
+
+- Todo e-mail pertence a uma empresa e um contato (sem e-mail solto).
+- Resposta mantém empresa/contato do original e referencia `emRespostaA`.
+- E-mails de campanha entram como `ENVIADO`/`CAMPANHA`, marcados como lidos.
+- Retry do consumer: 3 tentativas (`spring.rabbitmq.listener.simple.retry`).
+
+### Eventos Kafka publicados
+
+`email.criado`, `email.enviado` — após o commit da transação.

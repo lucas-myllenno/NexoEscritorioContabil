@@ -1,5 +1,35 @@
 spring:
   application:
     name: emails-service
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/nexo}
+    username: ${DATABASE_USER:nexo}
+    password: ${DATABASE_PASSWORD:nexo}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        spring.json.add.type.headers: false
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+    listener:
+      simple:
+        retry:
+          enabled: true
+          max-attempts: 3
+
 server:
   port: 8083
+
+nexo:
+  kafka:
+    topico-eventos: ${KAFKA_TOPIC_EVENTOS:nexo.eventos}
