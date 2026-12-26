@@ -90,9 +90,9 @@ docker compose up -d --build
 
 Sobe PostgreSQL (`localhost:5432`, banco `nexo`), Kafka KRaft (`localhost:9092`), RabbitMQ
 (`localhost:5672`, management em `localhost:15672`) e os serviços `clientes-service`
-(`localhost:8081`), `campanhas-service` (`localhost:8082`) e `emails-service`
-(`localhost:8083`). Para rodar só a infraestrutura:
-`docker compose up -d postgres kafka rabbitmq`.
+(`localhost:8081`), `campanhas-service` (`localhost:8082`), `emails-service`
+(`localhost:8083`) e `documentos-service` (`localhost:8084`). Para rodar só a
+infraestrutura: `docker compose up -d postgres kafka rabbitmq`.
 
 ## campanhas-service
 
@@ -168,3 +168,43 @@ POST   /emails/{id}/arquivar
 ### Eventos Kafka publicados
 
 `email.criado`, `email.enviado` — após o commit da transação.
+
+## documentos-service
+
+Controle de documentos pendentes por empresa (sem upload de arquivo — só metadados).
+O status (`PENDENTE`/`VENCENDO`/`VENCIDO`/`CONCLUIDO`) é **calculado no back** a
+partir do vencimento, nunca confiado ao front. Enriquece as respostas com nome e
+categoria do responsável buscando contatos no `clientes-service`.
+
+### Endpoints
+
+Todos exigem o header `X-Tenant-Id`.
+
+```text
+GET    /documentos?empresaId=&tipo=&status=&busca=
+GET    /documentos/{id}
+POST   /documentos
+PUT    /documentos/{id}
+PUT    /documentos/{id}/concluir
+DELETE /documentos/{id}
+GET    /documentos/resumo-mes
+GET    /documentos/sugerir-lembretes
+GET    /lembretes
+POST   /lembretes                     → { documentoId, mensagem? }
+```
+
+### Regras de negócio implementadas
+
+- Documento sempre vinculado a empresa + responsável; vencimento obrigatório
+  enquanto não concluído; `concluir` exige responsável e zera o progresso em 100%.
+- `VENCIDO` = vencimento < hoje e não concluído; `VENCENDO` = vence em até 7 dias.
+- Documento criado/atualizado já vencido publica `documento.vencido` (alimenta o
+  sino de notificações via `notificacoes-service`).
+- Documento não pode mudar de empresa (empresaId imutável após criação).
+- `resumo-mes` consolida totais e % de concluídos; `sugerir-lembretes` lista
+  documentos vencidos/vencendo ordenados por urgência.
+
+### Eventos Kafka publicados
+
+`documento.criado`, `documento.atualizado`, `documento.excluido`, `documento.concluido`,
+`documento.vencido`, `lembrete.criado` — após o commit da transação.

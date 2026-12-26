@@ -124,5 +124,27 @@ services:
     ports:
       - "8083:8083"
 
+  documentos-service:
+    build:
+      context: .
+      dockerfile: documentos-service/Dockerfile
+    container_name: nexo-documentos-service
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      clientes-service:
+        condition: service_started
+    environment:
+      DATABASE_URL: jdbc:postgresql://postgres:5432/nexo
+      DATABASE_USER: nexo
+      DATABASE_PASSWORD: nexo
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      CLIENTES_SERVICE_URL: http://clientes-service:8081
+      SERVER_PORT: 8084
+    ports:
+      - "8084:8084"
+
 volumes:
   postgres-data:
